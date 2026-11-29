@@ -13,9 +13,10 @@ namespace RagDoll.Levels
     [RequireComponent(typeof(Rigidbody2D), typeof(Collider2D))]
     public class FloatingPlatform : MonoBehaviour
     {
-        [SerializeField] private float amplitude = 0.08f;   // unidades que sube/baja
-        [SerializeField] private float speed = 0.8f;        // ciclos por segundo
-        [SerializeField] private bool randomPhase = true;
+        [SerializeField] private float amplitude = 0.08f;   // unidades que sube/baja desde su posicion inicial (recorrido total = el doble)
+        [SerializeField] private float speed = 0.8f;        // ciclos por segundo (periodo = 1 / speed)
+        [SerializeField] private bool randomPhase = true;   // fase al azar en cada partida
+        [SerializeField, Range(0f, 1f)] private float phaseOffset = 0f;   // desfase fijo (0-1 de un ciclo), solo si Random Phase esta apagado
 
         private Rigidbody2D body;
         private Vector2 startPosition;
@@ -27,7 +28,7 @@ namespace RagDoll.Levels
             body.bodyType = RigidbodyType2D.Kinematic;
             body.interpolation = RigidbodyInterpolation2D.Interpolate; // movimiento sin tirones
             startPosition = body.position;
-            phase = randomPhase ? Random.value * Mathf.PI * 2f : 0f;
+            phase = (randomPhase ? Random.value : phaseOffset) * Mathf.PI * 2f;
         }
 
         private void FixedUpdate()

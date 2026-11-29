@@ -54,6 +54,9 @@ TagManager:
   - name: Floor
     uniqueID: 737683317
     locked: 0
+  - name: Snake
+    uniqueID: 3174033431
+    locked: 0
   - name: Platforms
     uniqueID: 815258145
     locked: 0

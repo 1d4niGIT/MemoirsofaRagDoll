@@ -13,7 +13,7 @@ namespace RagDoll.Hazards
     ///
     /// Collider: un Collider2D con "Is Trigger" encendido que cubra las puntas peligrosas.
     /// </summary>
-    public class DeadlyNeedleHazard : HazardBase
+    public class InstantKillHazard : HazardBase
     {
         protected override void OnHit(IDamageable target, Collider2D other)
         {

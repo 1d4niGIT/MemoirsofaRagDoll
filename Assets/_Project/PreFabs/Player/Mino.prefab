@@ -82,7 +82,7 @@ SpriteRenderer:
   m_SortingOrder: -1
   m_MaskInteraction: 0
   m_Sprite: {fileID: -2413806693520163455, guid: a86470a33a6bf42c4b3595704624658b, type: 3}
-  m_Color: {r: 0.48384658, g: 0.60199106, b: 0.7830189, a: 0.043137256}
+  m_Color: {r: 0.32156864, g: 0.32156864, b: 0.32156864, a: 0.078431375}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -121,6 +121,7 @@ GameObject:
   - component: {fileID: 1658536908276593866}
   - component: {fileID: 7427362366029403668}
   - component: {fileID: 8411733429573321742}
+  - component: {fileID: 5163775907427091187}
   m_Layer: 9
   m_Name: Mino
   m_TagString: Untagged
@@ -187,7 +188,7 @@ CapsuleCollider2D:
   m_Enabled: 1
   serializedVersion: 3
   m_Density: 1
-  m_Material: {fileID: 0}
+  m_Material: {fileID: 6200000, guid: a5db011587f1a174e847130f436432e4, type: 2}
   m_IncludeLayers:
     serializedVersion: 2
     m_Bits: 0
@@ -211,8 +212,8 @@ CapsuleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: -0.007328272, y: 0.5899999}
-  m_Size: {x: 0.36996412, y: 1.0526452}
+  m_Offset: {x: -0.017389297, y: 0.6630583}
+  m_Size: {x: 0.39008713, y: 1.306551}
   m_Direction: 0
 --- !u!114 &3388781839179689680
 MonoBehaviour:
@@ -243,7 +244,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2c723fb74c4f8664982ddf57d92f63b9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RagDoll.Player.PlayerController
-  moveSpeed: 5
+  moveSpeed: 4
 --- !u!114 &8019757157601262259
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -515,6 +516,20 @@ MonoBehaviour:
   slowTimeScale: 0.3
   enterSpeed: 8
   onlyWhileSwinging: 1
+--- !u!114 &5163775907427091187
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1965480221305876757}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 958470b6b53cb2c4a8b80ccecc708ee5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RagDoll.Player.PlayerFriction
+  airMaterial: {fileID: 6200000, guid: a5db011587f1a174e847130f436432e4, type: 2}
+  groundMaterial: {fileID: 6200000, guid: 38eb5e290d87d3b49919bb93f71f0421, type: 2}
 --- !u!1 &2704568901922684581
 GameObject:
   m_ObjectHideFlags: 0
@@ -866,7 +881,7 @@ Transform:
   m_GameObject: {fileID: 4198419105606944868}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.034, y: 0.043, z: 0}
+  m_LocalPosition: {x: -0.015, y: 0.005, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -901,8 +916,8 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_LocalScale: {x: 1.4999999, y: 1.4999999, z: 1.4999999}
+  m_ConstrainProportionsScale: 1
   m_Children: []
   m_Father: {fileID: 9125963158452787188}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -955,7 +970,7 @@ SpriteRenderer:
   m_SortingLayer: 9
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -1092562296659240847, guid: fef71d7ea7e5c1c438eea7441a848b54, type: 3}
+  m_Sprite: {fileID: -8712755980876220005, guid: ce9067f410652654baf1aba4b524f83c, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
