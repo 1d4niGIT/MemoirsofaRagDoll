@@ -54,10 +54,7 @@ TagManager:
   - name: Floor
     uniqueID: 737683317
     locked: 0
-  - name: Snake
-    uniqueID: 3174033431
-    locked: 0
-  - name: Platforms
+  - name: PlatformsBack
     uniqueID: 815258145
     locked: 0
   - name: Hazards
@@ -71,6 +68,12 @@ TagManager:
     locked: 0
   - name: Player
     uniqueID: 2821218471
+    locked: 0
+  - name: Snake
+    uniqueID: 3174033431
+    locked: 0
+  - name: CactusPad
+    uniqueID: 2719271321
     locked: 0
   - name: VFX
     uniqueID: 3898826865

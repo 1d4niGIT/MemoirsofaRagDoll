@@ -30,6 +30,20 @@ namespace RagDoll.Hazards
             public Transform point;          // donde se coloca el origen del dibujo
             public Sprite[] frames;           // vacio = usa los cuadros por defecto
             public bool flipX;                // espejo horizontal
+
+            [Tooltip("Destino propio de este punto (ej. las pencas de arriba). Vacio = usa el Landing Point general.")]
+            public Transform landingOverride;
+            [Tooltip("Apunta la parabola al destino en 2D: la inclina y la escala para que TERMINE en el destino aunque este mas arriba. Requiere Origin Marker y End Marker.")]
+            public bool aimAtLanding;
+
+            [Tooltip("Opcional: donde se clava la serpiente al REGRESAR a este punto (el spot sigue sirviendo para la salida y el aviso). Colocalo mas lejos de una plataforma para que el arco de vuelta no pase pegado. Vacio = usa el propio punto.")]
+            public Transform returnPoint;
+            [Tooltip("Si la serpiente puede REGRESAR a este punto. Desmarcalo en los puntos cuyo arco de regreso pasa muy pegado a una plataforma.")]
+            public bool canBeReturnTarget = true;
+
+            [Tooltip("Aviso de este punto (hijo con SnakeSpotWarning): las pencas que se mueven justo antes de salir. Vacio = sin aviso.")]
+            public GameObject warning;
+            [System.NonSerialized] public IStrikeWarning warningImpl;
         }
 
         [Header("Serpiente")]
@@ -50,6 +64,8 @@ namespace RagDoll.Hazards
         [SerializeField] private Vector2 routeDirection = Vector2.left;  // hacia donde avanza Mino en el recorrido
         [SerializeField] private float minAheadDistance = 1f;            // el punto debe estar al menos asi de adelante
         [SerializeField] private bool useLastSpotIfNoneAhead = true;
+        [Tooltip("El primer ataque tras entrar a la zona siempre sale del primer punto de la lista (ensenia el peligro). Los siguientes usan Choice.")]
+        [SerializeField] private bool firstStrikeAtFirstSpot = true;
 
         [Header("Solo para Random")]
         [Tooltip("No sale en puntos que esten a menos de esta distancia (a lo largo del recorrido) de Mino. Evita que aparezca justo encima de el. 0 = sin limite.")]
@@ -66,8 +82,31 @@ namespace RagDoll.Hazards
         [SerializeField] private Transform landingPoint;
         [SerializeField] private float minScale = 0.3f;
         [SerializeField] private float maxScale = 1.2f;
+        [Tooltip("Tamano maximo cuando la serpiente APUNTA a un destino (Aim At Landing y el regreso). Debe ser lo bastante grande para que siempre llegue; si es corto, el dibujo se queda antes del destino.")]
+        [SerializeField] private float aimMaxScale = 3f;
         [Tooltip("Multiplica el tamano final. Con Landing Point, el tamano lo decide la distancia al destino; con este valor lo agrandas o achicas sin cambiar eso (la parabola terminara mas alla o mas aca del destino).")]
         [SerializeField] private float sizeMultiplier = 1f;
+
+        [Header("Aviso previo (VFX de anticipacion)")]
+        [Tooltip("Segundos que dura el aviso antes de que aparezca la serpiente. Solo cuenta si el punto elegido tiene un aviso asignado.")]
+        [SerializeField] private float warningTime = 1f;
+
+        [Header("Regreso (la serpiente vuelve a un punto al azar)")]
+        [Tooltip("Al terminar el recorrido, la serpiente hace el camino de vuelta (el mismo dibujo al reves) y aparece en un punto al azar. Requiere Origin Marker y End Marker.")]
+        [SerializeField] private bool returnTrip = true;
+        [Tooltip("Segundos que espera escondida entre las pencas antes de volver.")]
+        [SerializeField] private float returnPause = 0.4f;
+        [Tooltip("Si el regreso tambien mata. Apagado = solo es visual.")]
+        [SerializeField] private bool returnIsDangerous = true;
+        [Tooltip("Si Mino esta DEBAJO del arco de regreso (entre la penca de la izquierda y el punto de llegada), ese regreso no lo mata. Asi nadie muere por quedarse en la plataforma por la que pasa el arco.")]
+        [SerializeField] private bool spareTargetUnderReturnArc = true;
+        [Tooltip("Margen extra (en unidades) a cada lado del arco para considerar que Mino esta debajo.")]
+        [SerializeField] private float underArcMargin = 1.5f;
+        [Tooltip("Zona de LLEGADA (radio en unidades alrededor del punto donde se clava la cabeza) donde el regreso SIEMPRE puede matar, aunque Mino este bajo el arco.")]
+        [SerializeField] private float landingDangerRadius = 2.5f;
+        [Tooltip("Cuadros peligrosos del REGRESO (en el dibujo espejado, los primeros cuadros son los de la penca). Sube el inicio para que el tramo cercano a la plataforma no mate.")]
+        [SerializeField] private int returnDangerFrameStart = 4;
+        [SerializeField] private int returnDangerFrameEnd = 20;
 
         [Header("Tiempos")]
         [SerializeField] private float initialDelay = 1f;                // espera antes del primer ataque al entrar
@@ -95,6 +134,21 @@ namespace RagDoll.Hazards
         private bool striking;
         private float nextStrikeTime;
         private StrikeSpot lastSpot;
+        private bool introDone;
+        private StrikeSpot pendingSpot;     // punto anunciado, esperando a que termine el aviso
+        private float pendingStrikeTime;
+        private Vector2 baseVector;   // del origen al final del dibujo, tal como lo dejaste
+        private Vector2 endOffset;    // del centro del dibujo a su final, tal como lo dejaste
+
+        // Estado del recorrido actual (ida / regreso).
+        private StrikeSpot currentSpot;
+        private Sprite[] currentFrames;
+        private bool currentFlip;
+        private bool returning;
+        private bool returnPending;
+        private bool returnHarmless;   // este regreso no mata (Mino esta debajo del arco)
+        private float returnAt;
+        private Vector2 lastEnd;      // donde quedo el final del dibujo en la ida: de ahi parte el regreso
         private readonly System.Collections.Generic.List<StrikeSpot> candidates = new System.Collections.Generic.List<StrikeSpot>();
 
         private void Awake()
@@ -123,6 +177,11 @@ namespace RagDoll.Hazards
 
             snakeCollider.enabled = false;
 
+            if (spots != null)
+                foreach (StrikeSpot spot in spots)
+                    if (spot != null && spot.warning != null)
+                        spot.warningImpl = spot.warning.GetComponentInChildren<IStrikeWarning>();
+
             baseScale = snake.localScale;
 
             if (originMarker != null)
@@ -130,7 +189,11 @@ namespace RagDoll.Hazards
                 originOffset = originMarker.position - snake.position;
 
                 if (endMarker != null)
+                {
                     baseSpan = Mathf.Abs(endMarker.position.x - originMarker.position.x);
+                    baseVector = endMarker.position - originMarker.position;
+                    endOffset = endMarker.position - snake.position;
+                }
             }
         }
 
@@ -175,20 +238,57 @@ namespace RagDoll.Hazards
                 target = null;
                 targetTransform = null;
                 targetBody = null;
+                introDone = false;   // al volver a entrar, repite el primer ataque de aviso
             }
         }
 
         private void Update()
         {
+            // Pausa entre la ida y el regreso (la serpiente esta escondida entre las pencas).
+            if (returnPending)
+            {
+                if (Time.time >= returnAt) BeginReturn();
+                return;
+            }
+
+            // Un ataque ya anunciado sigue su curso aunque Mino salga de la zona: el aviso ya se vio.
+            if (pendingSpot != null)
+            {
+                if (Time.time >= pendingStrikeTime)
+                {
+                    StrikeSpot announced = pendingSpot;
+                    pendingSpot = null;
+                    Begin(announced);
+                }
+                return;
+            }
+
             if (target == null) return;
             if (targetTransform == null) { target = null; return; }
 
             if (striking || Time.time < nextStrikeTime) return;
 
-            StrikeSpot spot = ChooseSpot();
+            StrikeSpot spot = firstStrikeAtFirstSpot && !introDone ? FirstSpot() : ChooseSpot();
             if (spot == null) return;
 
-            Begin(spot);
+            Announce(spot);
+        }
+
+        /// <summary>Si el punto tiene aviso, lo reproduce y retrasa el ataque; si no, ataca ya.</summary>
+        private void Announce(StrikeSpot spot)
+        {
+            if (spot.warningImpl == null || warningTime <= 0f)
+            {
+                Begin(spot);
+                return;
+            }
+
+            striking = true;                       // nadie mas puede empezar mientras tanto
+            pendingSpot = spot;
+            pendingStrikeTime = Time.time + warningTime;
+            spot.warningImpl.Play(warningTime);
+
+            if (debugLog) Debug.Log(name + ": aviso en " + spot.point.name, this);
         }
 
         /// <summary>Punto mas cercano que este por delante de Mino (en la direccion del recorrido).</summary>
@@ -196,7 +296,7 @@ namespace RagDoll.Hazards
         {
             if (spots == null || spots.Length == 0) return null;
 
-            if (choice == SpotChoice.Random) return ChooseRandomSpot();
+            if (choice == SpotChoice.Random) return ChooseRandomSpot(avoidRepeat);
 
             Vector2 dir = routeDirection.sqrMagnitude > 0.0001f ? routeDirection.normalized : Vector2.right;
 
@@ -246,19 +346,26 @@ namespace RagDoll.Hazards
         /// Al azar entre los puntos validos: lejos de Mino (minDistanceFromTarget) y, si se pide,
         /// distinto del anterior. Si el filtro deja la lista vacia, se relaja para que siempre salga alguno.
         /// </summary>
-        private StrikeSpot ChooseRandomSpot()
+        private StrikeSpot ChooseRandomSpot(bool avoidLast, bool forReturn = false)
         {
             Vector2 dir = routeDirection.sqrMagnitude > 0.0001f ? routeDirection.normalized : Vector2.right;
-            Vector2 predicted = targetTransform.position;
-            if (targetBody != null) predicted += targetBody.linearVelocity * leadSeconds;
-            float targetProgress = Vector2.Dot(predicted, dir);
+
+            bool hasTarget = targetTransform != null;
+            float targetProgress = 0f;
+            if (hasTarget)
+            {
+                Vector2 predicted = targetTransform.position;
+                if (targetBody != null) predicted += targetBody.linearVelocity * leadSeconds;
+                targetProgress = Vector2.Dot(predicted, dir);
+            }
 
             candidates.Clear();
             foreach (StrikeSpot spot in spots)
             {
                 if (spot == null || spot.point == null) continue;
-                if (avoidRepeat && spot == lastSpot && spots.Length > 1) continue;
-                if (minDistanceFromTarget > 0f &&
+                if (forReturn && !spot.canBeReturnTarget) continue;
+                if (avoidLast && spot == lastSpot && spots.Length > 1) continue;
+                if (hasTarget && minDistanceFromTarget > 0f &&
                     Mathf.Abs(Vector2.Dot(spot.point.position, dir) - targetProgress) < minDistanceFromTarget) continue;
                 candidates.Add(spot);
             }
@@ -267,25 +374,77 @@ namespace RagDoll.Hazards
             if (candidates.Count == 0)
             {
                 foreach (StrikeSpot spot in spots)
-                    if (spot != null && spot.point != null && !(avoidRepeat && spot == lastSpot && spots.Length > 1))
+                    if (spot != null && spot.point != null && !(forReturn && !spot.canBeReturnTarget)
+                        && !(avoidLast && spot == lastSpot && spots.Length > 1))
                         candidates.Add(spot);
             }
 
             return candidates.Count > 0 ? candidates[Random.Range(0, candidates.Count)] : null;
         }
 
+        private StrikeSpot FirstSpot()
+        {
+            if (spots == null) return null;
+            foreach (StrikeSpot spot in spots)
+                if (spot != null && spot.point != null) return spot;
+            return null;
+        }
+
         private void Begin(StrikeSpot spot)
         {
             lastSpot = spot;
+            introDone = true;
             Sprite[] frames = spot.frames != null && spot.frames.Length > 0 ? spot.frames : defaultFrames;
-            if (frames == null || frames.Length == 0) return;
+            if (frames == null || frames.Length == 0) { striking = false; return; }
 
             striking = true;
+            returning = false;
+            returnHarmless = false;
+            currentSpot = spot;
+            currentFrames = frames;
+            currentFlip = spot.flipX;
+
             snakeCollider.enabled = false;
             PlaceSnake(spot);
             flipbook.Play(frames, spot.flipX);
 
             if (debugLog) Debug.Log(name + ": ataque en " + spot.point.name, this);
+        }
+
+        /// <summary>
+        /// REGRESO: el mismo dibujo, ESPEJADO y en orden normal. La serpiente vuelve a nacer en la penca
+        /// donde termino la ida y, con la cabeza por delante, dibuja el arco hasta un punto al azar.
+        /// </summary>
+        private void BeginReturn()
+        {
+            returnPending = false;
+
+            StrikeSpot back = spots != null && spots.Length > 0 ? ChooseRandomSpot(true, true) : null;
+            if (back == null || currentFrames == null) { FinishRoute(); return; }
+
+            returning = true;
+            snakeCollider.enabled = false;
+
+            Vector3 destination = back.returnPoint != null ? back.returnPoint.position : back.point.position;
+
+            // Se decide ANTES de colocar la serpiente (lastEnd todavia es donde acabo la ida).
+            returnHarmless = false;
+            if (spareTargetUnderReturnArc && targetTransform != null)
+            {
+                float x = targetTransform.position.x;
+                float minX = Mathf.Min(lastEnd.x, destination.x) - underArcMargin;
+                float maxX = Mathf.Max(lastEnd.x, destination.x) + underArcMargin;
+                bool underArc = x >= minX && x <= maxX;
+                bool atLanding = Mathf.Abs(x - destination.x) <= landingDangerRadius;   // donde se clava la cabeza: sigue siendo peligroso
+                returnHarmless = underArc && !atLanding;
+            }
+
+            // Origen del dibujo (donde nace) = donde acabo la ida. Final del dibujo (donde se clava la cabeza) = punto elegido.
+            bool mirrored = !currentFlip;
+            PlaceAimedBetween(lastEnd, destination, mirrored);
+            flipbook.Play(currentFrames, mirrored);
+
+            if (debugLog) Debug.Log(name + ": regreso a " + (back.returnPoint != null ? back.returnPoint.name : back.point.name), this);
         }
 
         /// <summary>
@@ -301,33 +460,96 @@ namespace RagDoll.Hazards
                 return;
             }
 
-            float scale = 1f;
-            if (landingPoint != null && baseSpan > 0.01f)
+            Transform landing = spot.landingOverride != null ? spot.landingOverride : landingPoint;
+
+            if (spot.aimAtLanding && landing != null && endMarker != null && baseVector.sqrMagnitude > 0.0001f)
             {
-                float span = Mathf.Abs(landingPoint.position.x - spot.point.position.x);
+                PlaceAimedBetween(spot.point.position, landing.position, spot.flipX);
+                return;
+            }
+
+            float scale = 1f;
+            if (landing != null && baseSpan > 0.01f)
+            {
+                float span = Mathf.Abs(landing.position.x - spot.point.position.x);
                 scale = Mathf.Clamp(span / baseSpan, minScale, maxScale);
             }
 
-            scale *= sizeMultiplier;
-            snake.localScale = baseScale * scale;
-
-            Vector2 offset = originOffset * scale;
-            if (spot.flipX) offset.x = -offset.x;
-
-            Vector3 position = spot.point.position;
-            position.x -= offset.x;
-            position.y -= offset.y;
-            snake.SetPositionAndRotation(position, Quaternion.identity);
+            ApplyPlacement(spot.point.position, scale * sizeMultiplier, Quaternion.identity, spot.flipX);
         }
 
-        // El collider solo esta activo en los cuadros peligrosos.
+        /// <summary>
+        /// Apunta en 2D: escala y gira la serpiente para que su ORIGEN quede en "spotPosition"
+        /// y su FINAL en "targetPosition" (aunque este mas arriba).
+        /// </summary>
+        private void PlaceAimedBetween(Vector3 spotPosition, Vector2 targetPosition, bool mirror)
+        {
+            Vector2 drawn = baseVector;
+            if (mirror) drawn.x = -drawn.x;
+
+            Vector2 wanted = targetPosition - (Vector2)spotPosition;
+            if (wanted.sqrMagnitude < 0.0001f || drawn.sqrMagnitude < 0.0001f) wanted = drawn;
+
+            // Al apuntar, lo importante es LLEGAR al destino: el limite superior es aimMaxScale, no maxScale.
+            float scale = Mathf.Clamp(wanted.magnitude / drawn.magnitude, minScale, Mathf.Max(aimMaxScale, maxScale)) * sizeMultiplier;
+            Quaternion rotation = Quaternion.Euler(0f, 0f, Vector2.SignedAngle(drawn, wanted));
+
+            ApplyPlacement(spotPosition, scale, rotation, mirror);
+        }
+
+        /// <summary>Pone la serpiente con su origen en "spotPosition" y recuerda donde queda su final.</summary>
+        private void ApplyPlacement(Vector3 spotPosition, float scale, Quaternion rotation, bool mirror)
+        {
+            snake.localScale = baseScale * scale;
+
+            Vector2 origin = originOffset * scale;
+            Vector2 end = endOffset * scale;
+            if (mirror) { origin.x = -origin.x; end.x = -end.x; }
+
+            Vector2 rotatedOrigin = rotation * (Vector3)origin;
+            Vector2 rotatedEnd = rotation * (Vector3)end;
+
+            Vector3 position = spotPosition;
+            position.x -= rotatedOrigin.x;
+            position.y -= rotatedOrigin.y;
+            snake.SetPositionAndRotation(position, rotation);
+
+            lastEnd = (Vector2)position + rotatedEnd;
+        }
+
+        // El collider solo esta activo en los cuadros peligrosos (y en el regreso, solo si se pidio).
         private void HandleFrameChanged(int frame)
         {
+            if (returning)
+            {
+                snakeCollider.enabled = returnIsDangerous && !returnHarmless && frame >= returnDangerFrameStart && frame <= returnDangerFrameEnd;
+                return;
+            }
+
             snakeCollider.enabled = frame >= dangerFrameStart && frame <= dangerFrameEnd;
         }
 
         private void HandleFinished()
         {
+            snakeCollider.enabled = false;
+
+            // Termino la ida: espera escondida y luego vuelve a un punto al azar.
+            if (!returning && returnTrip && originMarker != null && endMarker != null)
+            {
+                returnPending = true;
+                returnAt = Time.time + returnPause;
+                return;
+            }
+
+            FinishRoute();
+        }
+
+        /// <summary>Fin del recorrido completo: descansa y queda libre para el siguiente ataque.</summary>
+        private void FinishRoute()
+        {
+            returning = false;
+            returnPending = false;
+            returnHarmless = false;
             striking = false;
             snakeCollider.enabled = false;
             nextStrikeTime = Time.time + Random.Range(cooldownRange.x, cooldownRange.y);
@@ -339,7 +561,16 @@ namespace RagDoll.Hazards
             if (spots != null)
                 foreach (StrikeSpot spot in spots)
                     if (spot != null && spot.point != null)
+                    {
                         Gizmos.DrawWireSphere(spot.point.position, 0.3f);
+                        if (spot.returnPoint != null)
+                        {
+                            Gizmos.color = Color.cyan;
+                            Gizmos.DrawWireSphere(spot.returnPoint.position, 0.25f);
+                            Gizmos.DrawLine(spot.point.position, spot.returnPoint.position);
+                            Gizmos.color = Color.green;
+                        }
+                    }
 
             Vector2 dir = routeDirection.sqrMagnitude > 0.0001f ? routeDirection.normalized : Vector2.right;
             Gizmos.color = Color.yellow;

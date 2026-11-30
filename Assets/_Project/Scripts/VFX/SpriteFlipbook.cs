@@ -21,6 +21,7 @@ namespace RagDoll.VFX
         private float time;
         private int index = -1;
         private bool playing;
+        private bool reversed;
 
         public bool IsPlaying => playing;
         public int FrameIndex => index;
@@ -42,9 +43,31 @@ namespace RagDoll.VFX
 
             frames = clip;
             rend.flipX = flipX;
+            reversed = false;
             time = 0f;
             playing = true;
             ShowFrame(0);
+        }
+
+        /// <summary>Reproduce los mismos cuadros del ultimo al primero (el camino de vuelta). FrameChanged avisa el indice del DIBUJO, no del orden de reproduccion.</summary>
+        public void PlayReversed(Sprite[] clip, bool flipX = false)
+        {
+            if (clip == null || clip.Length == 0) return;
+
+            frames = clip;
+            rend.flipX = flipX;
+            reversed = true;
+            time = 0f;
+            playing = true;
+            ShowFrame(0);
+        }
+
+        /// <summary>Igual que Play, pero reparte los cuadros para que toda la animacion dure "duration" segundos.</summary>
+        public void Play(Sprite[] clip, bool flipX, float duration)
+        {
+            if (clip != null && clip.Length > 0 && duration > 0f)
+                framesPerSecond = clip.Length / duration;
+            Play(clip, flipX);
         }
 
         public void Stop()
@@ -74,8 +97,9 @@ namespace RagDoll.VFX
         private void ShowFrame(int i)
         {
             index = i;
-            rend.sprite = frames[i];
-            FrameChanged?.Invoke(i);
+            int drawn = reversed ? frames.Length - 1 - i : i;   // cuadro del dibujo que se muestra
+            rend.sprite = frames[drawn];
+            FrameChanged?.Invoke(drawn);
         }
     }
 }
