@@ -39,7 +39,8 @@ namespace RagDoll.Hazards
         public enum SpotChoice
         {
             AheadOfTarget,     // el punto mas cercano POR DELANTE de Mino (nunca lo alcanza si el avanza)
-            NearestToTarget    // el punto mas cercano a Mino, este delante o detras (mas dificil)
+            NearestToTarget,   // el punto mas cercano a Mino, este delante o detras (mas dificil)
+            Random             // cualquiera de los puntos, al azar (ver Min Distance From Target y Avoid Repeat)
         }
 
         [Header("Puntos de ataque")]
@@ -50,6 +51,12 @@ namespace RagDoll.Hazards
         [SerializeField] private float minAheadDistance = 1f;            // el punto debe estar al menos asi de adelante
         [SerializeField] private bool useLastSpotIfNoneAhead = true;
 
+        [Header("Solo para Random")]
+        [Tooltip("No sale en puntos que esten a menos de esta distancia (a lo largo del recorrido) de Mino. Evita que aparezca justo encima de el. 0 = sin limite.")]
+        [SerializeField] private float minDistanceFromTarget = 2f;
+        [Tooltip("No repite el punto del ataque anterior (si hay mas de uno disponible).")]
+        [SerializeField] private bool avoidRepeat = true;
+
         [Header("Origen y destino del dibujo")]
         [Tooltip("Hijo de Snake colocado donde NACE la serpiente en el dibujo (inicio de la parabola). Con esto, cada punto de ataque marca donde sale de verdad, no el centro del dibujo.")]
         [SerializeField] private Transform originMarker;
@@ -59,6 +66,8 @@ namespace RagDoll.Hazards
         [SerializeField] private Transform landingPoint;
         [SerializeField] private float minScale = 0.3f;
         [SerializeField] private float maxScale = 1.2f;
+        [Tooltip("Multiplica el tamano final. Con Landing Point, el tamano lo decide la distancia al destino; con este valor lo agrandas o achicas sin cambiar eso (la parabola terminara mas alla o mas aca del destino).")]
+        [SerializeField] private float sizeMultiplier = 1f;
 
         [Header("Tiempos")]
         [SerializeField] private float initialDelay = 1f;                // espera antes del primer ataque al entrar
@@ -85,6 +94,8 @@ namespace RagDoll.Hazards
         private float baseSpan;
         private bool striking;
         private float nextStrikeTime;
+        private StrikeSpot lastSpot;
+        private readonly System.Collections.Generic.List<StrikeSpot> candidates = new System.Collections.Generic.List<StrikeSpot>();
 
         private void Awake()
         {
@@ -185,6 +196,8 @@ namespace RagDoll.Hazards
         {
             if (spots == null || spots.Length == 0) return null;
 
+            if (choice == SpotChoice.Random) return ChooseRandomSpot();
+
             Vector2 dir = routeDirection.sqrMagnitude > 0.0001f ? routeDirection.normalized : Vector2.right;
 
             // Donde estara Mino cuando la serpiente llegue a su zona peligrosa.
@@ -229,8 +242,41 @@ namespace RagDoll.Hazards
             return best != null ? best : (useLastSpotIfNoneAhead ? furthest : null);
         }
 
+        /// <summary>
+        /// Al azar entre los puntos validos: lejos de Mino (minDistanceFromTarget) y, si se pide,
+        /// distinto del anterior. Si el filtro deja la lista vacia, se relaja para que siempre salga alguno.
+        /// </summary>
+        private StrikeSpot ChooseRandomSpot()
+        {
+            Vector2 dir = routeDirection.sqrMagnitude > 0.0001f ? routeDirection.normalized : Vector2.right;
+            Vector2 predicted = targetTransform.position;
+            if (targetBody != null) predicted += targetBody.linearVelocity * leadSeconds;
+            float targetProgress = Vector2.Dot(predicted, dir);
+
+            candidates.Clear();
+            foreach (StrikeSpot spot in spots)
+            {
+                if (spot == null || spot.point == null) continue;
+                if (avoidRepeat && spot == lastSpot && spots.Length > 1) continue;
+                if (minDistanceFromTarget > 0f &&
+                    Mathf.Abs(Vector2.Dot(spot.point.position, dir) - targetProgress) < minDistanceFromTarget) continue;
+                candidates.Add(spot);
+            }
+
+            // Si nada cumple, se ignoran los filtros: mejor un ataque cercano que ninguno.
+            if (candidates.Count == 0)
+            {
+                foreach (StrikeSpot spot in spots)
+                    if (spot != null && spot.point != null && !(avoidRepeat && spot == lastSpot && spots.Length > 1))
+                        candidates.Add(spot);
+            }
+
+            return candidates.Count > 0 ? candidates[Random.Range(0, candidates.Count)] : null;
+        }
+
         private void Begin(StrikeSpot spot)
         {
+            lastSpot = spot;
             Sprite[] frames = spot.frames != null && spot.frames.Length > 0 ? spot.frames : defaultFrames;
             if (frames == null || frames.Length == 0) return;
 
@@ -262,6 +308,7 @@ namespace RagDoll.Hazards
                 scale = Mathf.Clamp(span / baseSpan, minScale, maxScale);
             }
 
+            scale *= sizeMultiplier;
             snake.localScale = baseScale * scale;
 
             Vector2 offset = originOffset * scale;

@@ -106,11 +106,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4085745586346954013, guid: 2b8c3a6b735539b4b8c0bd7f6ac3171e, type: 3}
       propertyPath: m_SortingLayer
-      value: 6
+      value: 11
       objectReference: {fileID: 0}
     - target: {fileID: 4085745586346954013, guid: 2b8c3a6b735539b4b8c0bd7f6ac3171e, type: 3}
       propertyPath: m_SortingLayerID
-      value: -294051039
+      value: -1575695975
       objectReference: {fileID: 0}
     - target: {fileID: 5535140592936886446, guid: 2b8c3a6b735539b4b8c0bd7f6ac3171e, type: 3}
       propertyPath: m_Points.m_Paths.Array.data[0].Array.size
