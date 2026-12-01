@@ -16,10 +16,13 @@ namespace RagDoll.Hazards
     ///   Si ya no queda ninguno, usa el ultimo (el mas lejano en la direccion del recorrido).
     /// - Cada punto puede tener sus propios cuadros y/o espejo horizontal; si no, usa los cuadros por defecto.
     /// - Solo es peligrosa entre "dangerFrameStart" y "dangerFrameEnd" (los primeros cuadros avisan).
-    ///   La muerte la da el DeadlyNeedleHazard que va en el objeto de la serpiente.
+    ///   El contacto lo detecta el SnakeGrabHazard que va en el objeto de la serpiente.
+    ///
+    /// - Si la cabeza toca a Mino (ICapturable) puede LLEVARSELO hasta donde termina el arco (las pencas de
+    ///   la izquierda en la ida, el punto de llegada en el regreso). Ver "Agarre".
     ///
     /// Objeto de la serpiente: SpriteRenderer + SpriteFlipbook + PolygonCollider2D (Is Trigger) +
-    /// SpriteColliderSync + DeadlyNeedleHazard (+ Rigidbody2D Kinematic recomendado).
+    /// SpriteColliderSync + SnakeGrabHazard (+ Rigidbody2D Kinematic recomendado).
     /// </summary>
     [RequireComponent(typeof(Collider2D))]
     public class SnakeStrike : MonoBehaviour
@@ -108,6 +111,19 @@ namespace RagDoll.Hazards
         [SerializeField] private int returnDangerFrameStart = 4;
         [SerializeField] private int returnDangerFrameEnd = 20;
 
+        [Header("Agarre")]
+        [Tooltip("Largo de la zona de CABEZA, medido desde la punta hacia el cuerpo, con la serpiente a tamano normal (se escala solo con el tamano de cada ataque). Debe cubrir todo el bloque de la cabeza. Si Mino toca esa zona, se lo lleva; si toca el cuerpo, muere al instante.")]
+        [SerializeField] private float headLength = 5f;
+
+        [Header("Recorrido de Mino dentro de la serpiente")]
+        [Tooltip("Altura (en unidades) a la que sube el recorrido por encima de la linea recta entre donde lo agarran y el destino. Hace que Mino y la camara viajen por el cielo en arco, como la serpiente. Sube o baja hasta que coincida con la altura de su arco.")]
+        [SerializeField] private float carryArcHeight = 20f;
+
+        [Header("Mino al llegar (efecto fantasma)")]
+        [Range(0f, 1f)][SerializeField] private float ghostAlpha = 0.5f;
+        [Tooltip("Opcional: material con contorno blanco. Vacio = solo transparencia.")]
+        [SerializeField] private Material ghostMaterial;
+
         [Header("Tiempos")]
         [SerializeField] private float initialDelay = 1f;                // espera antes del primer ataque al entrar
         [SerializeField] private Vector2 cooldownRange = new Vector2(1.5f, 3f);   // descanso entre ataques
@@ -149,6 +165,15 @@ namespace RagDoll.Hazards
         private bool returnHarmless;   // este regreso no mata (Mino esta debajo del arco)
         private float returnAt;
         private Vector2 lastEnd;      // donde quedo el final del dibujo en la ida: de ahi parte el regreso
+        private SnakeGrabHazard grab;
+        private Vector2 carryFrom;         // donde lo agarro la cabeza
+        private float carryStartTime;
+        private float carryDuration;       // dura lo que le falta a la animacion
+        private ICapturable carried;         // a quien lleva ahora (null = nadie)
+        private Vector2 placedOrigin;      // donde nace el arco en este recorrido
+        private readonly System.Collections.Generic.List<Collider2D> minoColliders = new System.Collections.Generic.List<Collider2D>();
+        private readonly System.Collections.Generic.List<Vector2> headPoints = new System.Collections.Generic.List<Vector2>();
+        private readonly System.Collections.Generic.List<Vector2> pathBuffer = new System.Collections.Generic.List<Vector2>();
         private readonly System.Collections.Generic.List<StrikeSpot> candidates = new System.Collections.Generic.List<StrikeSpot>();
 
         private void Awake()
@@ -176,6 +201,7 @@ namespace RagDoll.Hazards
             }
 
             snakeCollider.enabled = false;
+            grab = snake.GetComponentInChildren<SnakeGrabHazard>();
 
             if (spots != null)
                 foreach (StrikeSpot spot in spots)
@@ -202,6 +228,7 @@ namespace RagDoll.Hazards
             if (flipbook == null) return;
             flipbook.FrameChanged += HandleFrameChanged;
             flipbook.Finished += HandleFinished;
+            if (grab != null) grab.Touched += HandleTouched;
         }
 
         private void OnDisable()
@@ -209,6 +236,8 @@ namespace RagDoll.Hazards
             if (flipbook == null) return;
             flipbook.FrameChanged -= HandleFrameChanged;
             flipbook.Finished -= HandleFinished;
+            if (grab != null) grab.Touched -= HandleTouched;
+            ReleaseCarried();   // seguridad: nunca dejar a Mino sin fisica
         }
 
         // Stay (y no Enter): si Mino tiene varios colliders, se recupera solo aunque uno salga.
@@ -244,6 +273,20 @@ namespace RagDoll.Hazards
 
         private void Update()
         {
+            // Mino va oculto "dentro" de la serpiente: su posicion se desliza al destino (la camara base lo sigue sola).
+            if (carried != null)
+            {
+                float t = Mathf.Clamp01((Time.time - carryStartTime) / carryDuration);
+
+                // Curva (Bezier cuadratica): sale de donde lo agarraron, sube y baja hasta el destino.
+                float k = Mathf.SmoothStep(0f, 1f, t);
+                // Arco por el cielo solo cuando la serpiente SALE (ida); al regresar (baja) va directo.
+                float arc = returning ? 0f : 2f * carryArcHeight;
+                Vector2 control = (carryFrom + lastEnd) * 0.5f + Vector2.up * arc;
+                Vector2 position = (1f - k) * (1f - k) * carryFrom + 2f * (1f - k) * k * control + k * k * lastEnd;
+                carried.MoveTo(position);
+            }
+
             // Pausa entre la ida y el regreso (la serpiente esta escondida entre las pencas).
             if (returnPending)
             {
@@ -515,11 +558,14 @@ namespace RagDoll.Hazards
             snake.SetPositionAndRotation(position, rotation);
 
             lastEnd = (Vector2)position + rotatedEnd;
+            placedOrigin = spotPosition;
         }
 
         // El collider solo esta activo en los cuadros peligrosos (y en el regreso, solo si se pidio).
         private void HandleFrameChanged(int frame)
         {
+            if (carried != null) { snakeCollider.enabled = false; return; }
+
             if (returning)
             {
                 snakeCollider.enabled = returnIsDangerous && !returnHarmless && frame >= returnDangerFrameStart && frame <= returnDangerFrameEnd;
@@ -532,6 +578,7 @@ namespace RagDoll.Hazards
         private void HandleFinished()
         {
             snakeCollider.enabled = false;
+            FinishCarry();
 
             // Termino la ida: espera escondida y luego vuelve a un punto al azar.
             if (!returning && returnTrip && originMarker != null && endMarker != null)
@@ -552,7 +599,200 @@ namespace RagDoll.Hazards
             returnHarmless = false;
             striking = false;
             snakeCollider.enabled = false;
+            ReleaseCarried();
             nextStrikeTime = Time.time + Random.Range(cooldownRange.x, cooldownRange.y);
+        }
+
+        // ---------- AGARRE ----------
+
+        /// <summary>La cabeza toco algo: si es agarrable (Mino) se lo lleva; si no, lo mata como antes.</summary>
+        private void HandleTouched(Collider2D other)
+        {
+            if (carried != null) return;   // ya lleva a alguien
+
+            ICapturable capturable = other.GetComponentInParent<ICapturable>();
+
+            // Solo la CABEZA se lo lleva: si lo toca el cuerpo (lejos de la punta), muere al instante.
+            if (capturable == null && debugLog)
+                Debug.Log(name + ": lo que toco la serpiente (" + other.name + ") no tiene PlayerCapture -> muere.", this);
+
+            bool touchedHead = capturable != null && TouchesHead(other, capturable);
+
+            if (!touchedHead)
+            {
+                if (debugLog)
+                {
+                    TryGetHead(out Vector2 tip);
+                    Debug.Log(name + ": MUERE. cuadro " + flipbook.FrameIndex + " | Mino en " + (capturable != null ? capturable.Position : (Vector2)other.transform.position)
+                              + " | punta calculada " + tip + " | origen " + placedOrigin + " | final del arco " + lastEnd + " | escala " + snake.localScale.x.ToString("F2") + (returning ? " | REGRESO" : " | IDA"), this);
+                    Debug.Break();   // pausa el juego para ver el collider en la Scene
+                }
+
+                IKillable killable = other.GetComponentInParent<IKillable>();
+                if (killable != null) killable.Kill();
+                return;
+            }
+
+            carried = capturable;
+            carryFrom = capturable.Position;
+            carryStartTime = Time.time;
+            carryDuration = Mathf.Max(0.05f, flipbook.RemainingTime);
+            capturable.BeginCapture();
+            snakeCollider.enabled = false;                 // no vuelve a golpear mientras lo lleva
+
+            if (debugLog) Debug.Log(name + ": se llevo a Mino.", this);
+        }
+
+        /// <summary>
+        /// True si el collider de Mino toca la zona de la cabeza: los puntos del contorno que estan a menos de
+        /// "headLength" de la punta (el punto mas lejano al origen).
+        /// </summary>
+        private bool TouchesHead(Collider2D other, ICapturable capturable)
+        {
+            PolygonCollider2D poly = snakeCollider as PolygonCollider2D;
+            if (poly == null || poly.pathCount == 0)
+            {
+                if (debugLog) Debug.Log(name + ": el collider de la serpiente (" + snakeCollider.name + ") no es PolygonCollider2D o no tiene contorno -> no se puede ubicar la cabeza.", this);
+                return false;
+            }
+
+            // La zona de cabeza crece o se achica con el tamano de la serpiente en este ataque.
+            float sizeFactor = baseScale.x != 0f ? Mathf.Abs(snake.localScale.x / baseScale.x) : 1f;
+            float length = headLength * sizeFactor;
+
+            headPoints.Clear();
+            float maxDistance = 0f;
+
+            for (int i = 0; i < poly.pathCount; i++)
+            {
+                poly.GetPath(i, pathBuffer);
+                foreach (Vector2 local in pathBuffer)
+                {
+                    Vector2 world = poly.transform.TransformPoint(local);
+                    headPoints.Add(world);
+                    float d = Vector2.Distance(world, placedOrigin);
+                    if (d > maxDistance) maxDistance = d;
+                }
+            }
+
+            // Cualquier parte de Mino cuenta: se prueban todos sus colliders (no solo el que disparo el contacto).
+            minoColliders.Clear();
+            Component minoRoot = capturable as Component;
+            if (minoRoot != null)
+                foreach (Collider2D c in minoRoot.GetComponentsInChildren<Collider2D>())
+                    if (c.enabled && !c.isTrigger) minoColliders.Add(c);
+            if (minoColliders.Count == 0) minoColliders.Add(other);
+
+            // Punto REAL de contacto: el punto de la serpiente mas cercano a Mino (si se solapan, el de mayor penetracion).
+            bool found = false;
+            float bestDistance = float.MaxValue;
+            Vector2 contact = default;
+
+            foreach (Collider2D c in minoColliders)
+            {
+                ColliderDistance2D d = snakeCollider.Distance(c);
+                if (d.isValid && d.distance < bestDistance)
+                {
+                    bestDistance = d.distance;
+                    contact = d.pointA;
+                    found = true;
+                }
+            }
+
+            // Es cabeza si ese punto esta dentro de la zona (cerca de la punta, medido desde el origen).
+            float contactDistance = found ? Vector2.Distance(contact, placedOrigin) : 0f;
+            float threshold = maxDistance - length;
+            bool touches = found && contactDistance >= threshold;
+
+            if (debugLog)
+                Debug.Log(name + ": contacto a " + contactDistance.ToString("F2") + " del origen; la cabeza empieza en " + threshold.ToString("F2")
+                          + " (largo total " + maxDistance.ToString("F2") + ", zona de cabeza " + length.ToString("F2") + ") -> " + (touches ? "se lo lleva" : "muere"), this);
+            return touches;
+        }
+
+        /// <summary>
+        /// La cabeza es la punta del dibujo MAS LEJANA al origen (donde nace la serpiente).
+        /// Se saca del contorno del cuadro actual, asi sigue la animacion cuadro por cuadro.
+        /// </summary>
+        private bool TryGetHead(out Vector2 head)
+        {
+            head = default;
+
+            PolygonCollider2D poly = snakeCollider as PolygonCollider2D;
+            if (poly == null || poly.pathCount == 0) return false;
+
+            headPoints.Clear();
+            float maxSqr = 0f;
+
+            for (int i = 0; i < poly.pathCount; i++)
+            {
+                poly.GetPath(i, pathBuffer);
+                foreach (Vector2 local in pathBuffer)
+                {
+                    Vector2 world = poly.transform.TransformPoint(local);
+                    headPoints.Add(world);
+                    float d = (world - placedOrigin).sqrMagnitude;   // la cabeza es lo mas lejano al origen
+                    if (d > maxSqr) maxSqr = d;
+                }
+            }
+
+            if (headPoints.Count == 0) return false;
+
+            // Promedio de los puntos que estan casi tan lejos como el mas lejano: una punta estable, que no salta de vertice en vertice.
+            float maxDistance = Mathf.Sqrt(maxSqr);
+            float minDistance = maxDistance - 0.75f;
+            Vector2 sum = Vector2.zero;
+            int count = 0;
+
+            foreach (Vector2 p in headPoints)
+                if (Vector2.Distance(p, placedOrigin) >= minDistance) { sum += p; count++; }
+
+            if (count == 0) return false;
+            head = sum / count;
+            return true;
+        }
+
+        /// <summary>Termino el arco: Mino aparece en el destino, quieto, y muere.</summary>
+        private void FinishCarry()
+        {
+            if (carried == null) return;
+
+            ICapturable capturable = carried;
+            carried = null;
+
+            capturable.MoveTo(lastEnd);   // aparece en el punto de llegada del arco
+            capturable.EndCapture();
+
+            IKillable killable = (capturable as Component)?.GetComponentInParent<IKillable>();
+            if (killable != null) killable.Kill();
+
+            // Queda quieto donde llego: sin fisica, la plataforma no lo empuja hacia arriba.
+            Rigidbody2D body = (capturable as Component)?.GetComponent<Rigidbody2D>();
+            if (body != null) body.simulated = false;
+
+            // Se ve "detras" de la plataforma: semitransparente y, si hay material, con contorno.
+            foreach (SpriteRenderer r in (capturable as Component).GetComponentsInChildren<SpriteRenderer>())
+            {
+                if (ghostMaterial != null)
+                {
+                    r.material = ghostMaterial;   // la transparencia la pone el material (Vertex Color W), no el sprite
+                    continue;
+                }
+
+                Color c = r.color;
+                c.a = ghostAlpha;
+                r.color = c;
+            }
+        }
+
+        /// <summary>Suelta a quien lleve sin matarlo (cierre de seguridad).</summary>
+        private void ReleaseCarried()
+        {
+            if (carried == null) return;
+
+            ICapturable capturable = carried;
+            carried = null;
+            capturable.EndCapture();
         }
 
         private void OnDrawGizmosSelected()

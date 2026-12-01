@@ -832,13 +832,13 @@ PolygonCollider2D:
   m_AutoTiling: 0
   m_Points:
     m_Paths:
-    - - {x: 40.445118, y: 50.44876}
+    - - {x: 57.419495, y: 65.55595}
       - {x: -1.9299498, y: 7.781317}
       - {x: -1.7173147, y: -6.8161383}
       - {x: 132.10635, y: -6.22997}
       - {x: 132.07735, y: -26.742424}
       - {x: 193.37285, y: -27.377155}
-      - {x: 194.74527, y: 50.41799}
+      - {x: 193.7268, y: 65.52518}
   m_UseDelaunayMesh: 1
 --- !u!1001 &467843296
 PrefabInstance:
@@ -1826,11 +1826,15 @@ MonoBehaviour:
   landingDangerRadius: 2.5
   returnDangerFrameStart: 4
   returnDangerFrameEnd: 20
+  headLength: 14
+  carryArcHeight: 20
+  ghostAlpha: 0.5
+  ghostMaterial: {fileID: 2100000, guid: b0dacbc0b9137f740804beadeb6b2022, type: 2}
   initialDelay: 1
   cooldownRange: {x: 1.5, y: 3}
   dangerFrameStart: 4
   dangerFrameEnd: 20
-  debugLog: 1
+  debugLog: 0
 --- !u!61 &776908090
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -2315,8 +2319,8 @@ GameObject:
   - component: {fileID: 982975289}
   - component: {fileID: 982975288}
   - component: {fileID: 982975287}
-  - component: {fileID: 982975286}
   - component: {fileID: 982975285}
+  - component: {fileID: 982975291}
   m_Layer: 10
   m_Name: Visual
   m_TagString: Untagged
@@ -2366,19 +2370,6 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 0
---- !u!114 &982975286
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 982975283}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9ef09f9e23fd79a42aaa83df179c1539, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::RagDoll.Hazards.InstantKillHazard
-  damage: 1
 --- !u!114 &982975287
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3008,6 +2999,30 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &982975291
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 982975283}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3921471880543543b3f08acee89cd30, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RagDoll.Hazards.SnakeGrabHazard
+  damage: 1
+--- !u!114 &1018911227 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8644981126949207113, guid: a54bf89814254a146b301b1700a722b1, type: 3}
+  m_PrefabInstance: {fileID: 1213920506}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 72ece51f2901e7445ab60da3685d6b5f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineBrain
 --- !u!1 &1086015404
 GameObject:
   m_ObjectHideFlags: 0
@@ -3089,11 +3104,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6514095865501007530, guid: a54bf89814254a146b301b1700a722b1, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 3.7263384
+      value: 88.727
       objectReference: {fileID: 0}
     - target: {fileID: 6514095865501007530, guid: a54bf89814254a146b301b1700a722b1, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 1.9416101
+      value: 28.176
       objectReference: {fileID: 0}
     - target: {fileID: 6514095865501007530, guid: a54bf89814254a146b301b1700a722b1, type: 3}
       propertyPath: m_LocalPosition.z
@@ -3245,11 +3260,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9125963158452787188, guid: c0b505d12bb402845a5aa334887fb124, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -5.3
+      value: 88.727
       objectReference: {fileID: 0}
     - target: {fileID: 9125963158452787188, guid: c0b505d12bb402845a5aa334887fb124, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 1.9
+      value: 28.176
       objectReference: {fileID: 0}
     - target: {fileID: 9125963158452787188, guid: c0b505d12bb402845a5aa334887fb124, type: 3}
       propertyPath: m_LocalPosition.z
@@ -3286,7 +3301,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1965480221305876757, guid: c0b505d12bb402845a5aa334887fb124, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2118664290}
   m_SourcePrefab: {fileID: 100100000, guid: c0b505d12bb402845a5aa334887fb124, type: 3}
 --- !u!4 &1248125290 stripped
 Transform:
@@ -4024,6 +4042,7 @@ GameObject:
   - component: {fileID: 1691033866}
   - component: {fileID: 1691033865}
   - component: {fileID: 1691033867}
+  - component: {fileID: 1691033868}
   m_Layer: 0
   m_Name: CinemachineCamera
   m_TagString: Untagged
@@ -4040,7 +4059,7 @@ Transform:
   m_GameObject: {fileID: 1691033863}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -5.3, y: 1.9, z: -10}
+  m_LocalPosition: {x: 88.727, y: 28.176, z: -10}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -4140,6 +4159,23 @@ MonoBehaviour:
     MaxWindowSize: 0
     Padding: 0
   m_LegacyMaxWindowSize: -2
+--- !u!114 &1691033868
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1691033863}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 712a772db693d4447b072436a8d4053a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RagDoll.CameraSystem.CameraFollowBoost
+  brain: {fileID: 1018911227}
+  composer: {fileID: 1691033865}
+  confiner: {fileID: 1691033867}
+  fastBlendTime: 0.6
+  fastDamping: {x: 0.1, y: 0.1}
 --- !u!70 &1696708102 stripped
 CapsuleCollider2D:
   m_CorrespondingSourceObject: {fileID: 3048295412830901453, guid: c0b505d12bb402845a5aa334887fb124, type: 3}
@@ -4477,6 +4513,53 @@ Transform:
   - {fileID: 2136702212}
   m_Father: {fileID: 86939455}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &2118664289 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1965480221305876757, guid: c0b505d12bb402845a5aa334887fb124, type: 3}
+  m_PrefabInstance: {fileID: 1248125289}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2118664290
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2118664289}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e6a800ace4231f43bec1df5b5a54205, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RagDoll.Player.PlayerCapture
+  onCaptured:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1691033868}
+        m_TargetAssemblyTypeName: RagDoll.CameraSystem.CameraFollowBoost, Assembly-CSharp
+        m_MethodName: Boost
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  onReleased:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 1691033868}
+        m_TargetAssemblyTypeName: RagDoll.CameraSystem.CameraFollowBoost, Assembly-CSharp
+        m_MethodName: Restore
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &2136702209 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 2156430505866471291, guid: cac4388f47fec19489a3821e3e127ba2, type: 3}

@@ -26,6 +26,11 @@ namespace RagDoll.VFX
         public bool IsPlaying => playing;
         public int FrameIndex => index;
 
+        /// <summary>Segundos que faltan para que termine la animacion en curso (0 si no esta reproduciendo).</summary>
+        public float RemainingTime => playing && frames != null && framesPerSecond > 0f
+            ? Mathf.Max(0f, frames.Length / framesPerSecond - time)
+            : 0f;
+
         public event System.Action<int> FrameChanged;
         public event System.Action Finished;
 
