@@ -62,7 +62,14 @@ namespace RagDoll.Player
 
         private void FixedUpdate()
         {
-            if (isDead || input == null) return;
+            // Muerto: queda en su sitio (solo cae por gravedad), sin deslizarse hacia los lados.
+            if (isDead)
+            {
+                body.linearVelocity = new Vector2(0f, body.linearVelocity.y);
+                return;
+            }
+
+            if (input == null) return;
 
             Move();
 

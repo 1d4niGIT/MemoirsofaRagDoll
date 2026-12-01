@@ -78,7 +78,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: -2044302843
-  m_SortingLayer: 9
+  m_SortingLayer: 15
   m_SortingOrder: 1
   m_MaskInteraction: 0
   m_Sprite: {fileID: 383546044176664252, guid: 57f3816762143634187f903e839a18fc, type: 3}
@@ -119,7 +119,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 21.76, y: 29.410002, z: 0}
-  m_LocalScale: {x: 4, y: 4, z: 4}
+  m_LocalScale: {x: 2, y: 2, z: 2}
   m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 6342403157875054987}
@@ -171,7 +171,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: -2044302843
-  m_SortingLayer: 9
+  m_SortingLayer: 15
   m_SortingOrder: 1
   m_MaskInteraction: 0
   m_Sprite: {fileID: 383546044176664252, guid: 57f3816762143634187f903e839a18fc, type: 3}

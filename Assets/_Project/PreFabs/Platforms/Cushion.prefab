@@ -29,7 +29,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 11.52, y: 11.5, z: 0}
-  m_LocalScale: {x: 2, y: 2, z: 2}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 4601571339038078635}
@@ -123,6 +123,7 @@ MonoBehaviour:
   amplitude: 0.08
   speed: 0.3
   randomPhase: 1
+  phaseOffset: 0
 --- !u!1 &5681770848167087116
 GameObject:
   m_ObjectHideFlags: 0
@@ -200,8 +201,8 @@ SpriteRenderer:
   m_AutoUVMaxAngle: 89
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
-  m_SortingLayerID: 0
-  m_SortingLayer: 0
+  m_SortingLayerID: 815258145
+  m_SortingLayer: 5
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 6603184941586350410, guid: 8d8ba148ed777b54fa6baac925339872, type: 3}

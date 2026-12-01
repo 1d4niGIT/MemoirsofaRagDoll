@@ -122,6 +122,7 @@ GameObject:
   - component: {fileID: 7427362366029403668}
   - component: {fileID: 8411733429573321742}
   - component: {fileID: 5163775907427091187}
+  - component: {fileID: 2751551633769536845}
   m_Layer: 9
   m_Name: Mino
   m_TagString: Untagged
@@ -530,6 +531,48 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RagDoll.Player.PlayerFriction
   airMaterial: {fileID: 6200000, guid: a5db011587f1a174e847130f436432e4, type: 2}
   groundMaterial: {fileID: 6200000, guid: 38eb5e290d87d3b49919bb93f71f0421, type: 2}
+--- !u!114 &2751551633769536845
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1965480221305876757}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e6a800ace4231f43bec1df5b5a54205, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RagDoll.Player.PlayerCapture
+  onCaptured:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 0}
+        m_TargetAssemblyTypeName: RagDoll.CameraSystem.CameraFollowBoost, Assembly-CSharp
+        m_MethodName: Boost
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+  onReleased:
+    m_PersistentCalls:
+      m_Calls:
+      - m_Target: {fileID: 0}
+        m_TargetAssemblyTypeName: RagDoll.CameraSystem.CameraFollowBoost, Assembly-CSharp
+        m_MethodName: Restore
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!1 &2704568901922684581
 GameObject:
   m_ObjectHideFlags: 0

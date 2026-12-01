@@ -42,13 +42,13 @@ TagManager:
   - name: Default
     uniqueID: 0
     locked: 0
-  - name: Background_Far
+  - name: BackgroundFar
     uniqueID: 529864855
     locked: 0
-  - name: Background_Mid
+  - name: BackgroundMid
     uniqueID: 1304651155
     locked: 0
-  - name: Decor_Back
+  - name: DecorBack
     uniqueID: 908306791
     locked: 0
   - name: Floor
@@ -78,7 +78,13 @@ TagManager:
   - name: VFX
     uniqueID: 3898826865
     locked: 0
-  - name: Decor_Front
+  - name: BackgroundNear
+    uniqueID: 4229093681
+    locked: 0
+  - name: PlatformsFront
+    uniqueID: 1337549533
+    locked: 0
+  - name: DecorFront
     uniqueID: 2250664453
     locked: 0
   m_RenderingLayers:
