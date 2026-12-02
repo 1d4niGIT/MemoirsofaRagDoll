@@ -17,6 +17,7 @@ namespace RagDoll.Hazards
         private Rigidbody2D body;
         private Collider2D hitbox;
         private bool resolved;
+        private Vector2 lastVelocity;
 
         private void Awake()
         {
@@ -45,6 +46,7 @@ namespace RagDoll.Hazards
 
         private void FixedUpdate()
         {
+            lastVelocity = body.linearVelocity;
             if (!rotateWithVelocity || resolved) return;
 
             Vector2 v = body.linearVelocity;
@@ -59,6 +61,7 @@ namespace RagDoll.Hazards
             if (collision.collider.GetComponent<RainProjectile>() != null)
             {
                 Physics2D.IgnoreCollision(hitbox, collision.collider);
+                body.linearVelocity = lastVelocity;
                 return;
             }
 
