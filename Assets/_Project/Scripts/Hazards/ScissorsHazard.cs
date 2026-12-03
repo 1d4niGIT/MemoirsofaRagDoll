@@ -1,4 +1,5 @@
 using UnityEngine;
+using RagDoll.Core;
 
 namespace RagDoll.Hazards
 {
@@ -8,7 +9,7 @@ namespace RagDoll.Hazards
     /// Es polimorfismo aplicado a gameplay: el dano y el empujon vienen de KnockbackHazard y esta
     /// clase solo cambia CUANDO puede golpear.
     /// </summary>
-    public class ScissorsHazard : KnockbackHazard
+    public class ScissorsHazard : KnockbackHazard, IThreadCutter
     {
         [SerializeField] private float safeTime = 1.5f;
         [SerializeField] private float dangerTime = 0.6f;
@@ -51,6 +52,15 @@ namespace RagDoll.Hazards
 
             if (tintWhenDangerous)
                 sprite.color = value ? dangerColor : baseColor;
+        }
+
+        // Cortan el hilo mientras estan cerradas (fase peligrosa).
+        public bool IsCutting => isDangerous;
+
+        // Si hieren a Mino, tambien le cortan el hilo (a cualquiera que lo pueda perder).
+        protected override void OnHitExtra(Collider2D other)
+        {
+            other.GetComponentInParent<IThreadCuttable>()?.CutThread();
         }
 
         // Solo golpea en la fase peligrosa Y respetando el intervalo de KnockbackHazard.

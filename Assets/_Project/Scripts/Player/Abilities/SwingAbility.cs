@@ -21,7 +21,7 @@ namespace RagDoll.Player
     /// Depende de interfaces (IAimInput, IKillable), no de clases concretas.
     /// </summary>
     [RequireComponent(typeof(PlayerController), typeof(ThreadSupply))]
-    public class SwingAbility : AbilityBase, ISwingState
+    public class SwingAbility : AbilityBase, ISwingState, IThreadCuttable
     {
         [Header("Hilo")]
         [SerializeField] private PinProjectile pinPrefab;
@@ -39,6 +39,9 @@ namespace RagDoll.Player
         [SerializeField] private float swingForce = 18f;        // fuerza lateral con A/D
         [SerializeField] private float ropeClimbSpeed = 3f;     // unidades por segundo al recoger (W) o soltar (S)
         [SerializeField] private float minRopeLength = 1f;      // el hilo no se acorta mas que esto
+
+        [Header("Hilo cortable")]
+        [SerializeField] private LayerMask cutterLayers;        // capa de las amenazas que cortan el hilo (ej. Hazards)
 
         [Header("Visual (opcional)")]
         [SerializeField] private LineRenderer threadLine;       // hilo hacia el alfiler
@@ -75,6 +78,9 @@ namespace RagDoll.Player
         private Vector2 lastPreviewOrigin;
         private Vector2 lastPreviewVelocity;
 
+        private ContactFilter2D cutterFilter;
+        private readonly RaycastHit2D[] cutterHits = new RaycastHit2D[8];
+
         private bool IsAttached => joint != null && pin != null;
 
         /// <summary>Colgado en el aire (util para el PlayerAnimator).</summary>
@@ -106,6 +112,9 @@ namespace RagDoll.Player
             cam = Camera.main;
             slingshot = new SlingshotAim(maxDragDistance);
             trajectoryBuffer = new Vector3[trajectoryPoints];
+
+            cutterFilter = new ContactFilter2D { useTriggers = true };
+            cutterFilter.SetLayerMask(cutterLayers);
 
             if (aimInput == null)
                 Debug.LogError("SwingAbility necesita un componente que implemente IAimInput (ej. PlayerInput).", this);
@@ -157,6 +166,12 @@ namespace RagDoll.Player
             }
 
             if (!IsAttached) return;
+
+            if (ThreadIsCut())
+            {
+                Detach();
+                return;
+            }
 
             AdjustRopeLength();
 
@@ -371,6 +386,25 @@ namespace RagDoll.Player
 
             float min = Mathf.Min(minRopeLength, attachLength);
             joint.distance = Mathf.Clamp(target, min, attachLength);
+        }
+
+        /// <summary>Una amenaza que corta (ej. tijeras) pide cortar el hilo: Mino cae y el alfiler en vuelo se descarta.</summary>
+        public void CutThread()
+        {
+            DiscardFlyingPin();
+            Detach();
+        }
+
+        /// <summary>El hilo toca una amenaza que en este instante esta cortando (tijera cerrada).</summary>
+        private bool ThreadIsCut()
+        {
+            int count = Physics2D.Linecast(BodyCenter, pin.transform.position, cutterFilter, cutterHits);
+            for (int i = 0; i < count; i++)
+            {
+                IThreadCutter cutter = cutterHits[i].collider.GetComponentInParent<IThreadCutter>();
+                if (cutter != null && cutter.IsCutting) return true;
+            }
+            return false;
         }
 
         /// <summary>Suelta el hilo en el que cuelga: quita el joint y su alfiler. Seguro de llamar varias veces.</summary>
