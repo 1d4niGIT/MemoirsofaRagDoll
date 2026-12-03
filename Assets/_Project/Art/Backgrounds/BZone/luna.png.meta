@@ -1,19 +1,10 @@
 fileFormatVersion: 2
-guid: c01a663d0ed727a4d96e9b4b71a11a98
+guid: 567e882804dfa4a469b4b54220714809
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 6423568144445173951
-    second: nubes delante_0
-  - first:
-      213: 8686564359648599960
-    second: nubes delante_1
-  - first:
-      213: 2390558083725194130
-    second: nubes delante_2
-  - first:
-      213: -753839939278487467
-    second: nubes delante_3
+      213: -672709821583472403
+    second: luna_0
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -55,14 +46,14 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 1
+  spriteMode: 2
   spriteExtrude: 1
   spriteMeshType: 0
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
   spritePixelsToUnits: 100
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
-  spriteGenerateFallbackPhysicsShape: 0
+  spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
   alphaIsTransparency: 1
   spriteTessellationDetail: -1
@@ -122,13 +113,13 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: nubes delante_0
+      name: luna_0
       rect:
         serializedVersion: 2
-        x: 1054
-        y: 1547
-        width: 2209
-        height: 429
+        x: 114
+        y: 88
+        width: 607
+        height: 579
       alignment: 0
       pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -137,74 +128,8 @@ TextureImporter:
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: fb07b20a139152950800000000000000
-      internalID: 6423568144445173951
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: nubes delante_1
-      rect:
-        serializedVersion: 2
-        x: 181
-        y: 507
-        width: 50
-        height: 49
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 89f5c6ff240ec8870800000000000000
-      internalID: 8686564359648599960
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: nubes delante_2
-      rect:
-        serializedVersion: 2
-        x: 231
-        y: 427
-        width: 2034
-        height: 580
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 293f06359e7fc2120800000000000000
-      internalID: 2390558083725194130
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: nubes delante_3
-      rect:
-        serializedVersion: 2
-        x: 2212
-        y: 262
-        width: 1794
-        height: 552
-      alignment: 0
-      pivot: {x: 0, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      customData: 
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 550cdc9b192d985f0800000000000000
-      internalID: -753839939278487467
+      spriteID: de8c99f3bfd0aa6f0800000000000000
+      internalID: -672709821583472403
       vertices: []
       indices: 
       edges: []
@@ -213,7 +138,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 5e97eb03825dee720800000000000000
+    spriteID: 
     internalID: 0
     vertices: []
     indices: 
@@ -223,10 +148,7 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      nubes delante_0: 6423568144445173951
-      nubes delante_1: 8686564359648599960
-      nubes delante_2: 2390558083725194130
-      nubes delante_3: -753839939278487467
+      luna_0: -672709821583472403
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
