@@ -125,9 +125,9 @@ TextureImporter:
       name: nubes delante_2
       rect:
         serializedVersion: 2
-        x: 231
+        x: 219
         y: 427
-        width: 1918
+        width: 2157
         height: 622
       alignment: 0
       pivot: {x: 0.5, y: 0.5}

@@ -124,7 +124,7 @@ MonoBehaviour:
   maxLifetime: 2.5
   softLayers:
     serializedVersion: 2
-    m_Bits: 256
+    m_Bits: 4352
 --- !u!1 &3235351145107972994
 GameObject:
   m_ObjectHideFlags: 0
@@ -203,7 +203,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: -1473748825
-  m_SortingLayer: 8
+  m_SortingLayer: 9
   m_SortingOrder: 3
   m_MaskInteraction: 0
   m_Sprite: {fileID: 5374208753946000065, guid: d3a463f93b7a5594b8dc37bf414e6300, type: 3}
