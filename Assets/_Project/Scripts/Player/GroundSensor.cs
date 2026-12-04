@@ -3,7 +3,7 @@ using UnityEngine;
 namespace RagDoll.Player
 {
     /// <summary>
-    /// Responde una sola pregunta: "estoy tocando el suelo?".
+    /// Responde una sola pregunta: "estoy tocando el suelo?" "si o no.
     /// Es un componente aparte (composicion sobre herencia) para que cualquier habilidad
     /// lo reutilice: salto, planeo, agacharse...
     /// </summary>
