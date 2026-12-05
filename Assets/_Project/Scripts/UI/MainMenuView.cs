@@ -23,12 +23,16 @@ namespace RagDoll.UI
         [SerializeField] private GameObject settingsPanel;
         [SerializeField] private GameObject extrasPanel;
         [SerializeField] private GameObject controlsPanel;
+        [SerializeField] private GameObject creditsPanel;
+        [SerializeField] private GameObject galleryPanel;
 
         [Header("Primer boton seleccionado (teclado / mando)")]
         [SerializeField] private Selectable menuFirstSelected;
         [SerializeField] private Selectable settingsFirstSelected;
         [SerializeField] private Selectable extrasFirstSelected;
         [SerializeField] private Selectable controlsFirstSelected;
+        [SerializeField] private Selectable creditsFirstSelected;
+        [SerializeField] private Selectable galleryFirstSelected;
 
         private void Start()
         {
@@ -47,6 +51,10 @@ namespace RagDoll.UI
             // Desde Controles se vuelve a Settings; desde lo demas, al menu.
             if (controlsPanel != null && controlsPanel.activeSelf) OpenSettings();
             else ShowMenu();
+            if (controlsPanel != null && controlsPanel.activeSelf) OpenSettings();
+            else if ((creditsPanel != null && creditsPanel.activeSelf)
+                  || (galleryPanel != null && galleryPanel.activeSelf)) OpenExtras();
+            else ShowMenu();
         }
 
         // ---------- Botones (OnClick) ----------
@@ -59,6 +67,8 @@ namespace RagDoll.UI
         public void OpenSettings() => ShowOnly(settingsPanel, settingsFirstSelected);
         public void OpenExtras() => ShowOnly(extrasPanel, extrasFirstSelected);
         public void OpenControls() => ShowOnly(controlsPanel, controlsFirstSelected);
+        public void OpenCredits() => ShowOnly(creditsPanel, creditsFirstSelected);
+        public void OpenGallery() => ShowOnly(galleryPanel, galleryFirstSelected);
 
         public void Quit()
         {
@@ -80,6 +90,8 @@ namespace RagDoll.UI
             settingsPanel.SetActive(panel == settingsPanel);
             extrasPanel.SetActive(panel == extrasPanel);
             if (controlsPanel != null) controlsPanel.SetActive(panel == controlsPanel);
+            if (creditsPanel != null) creditsPanel.SetActive(panel == creditsPanel);
+            if (galleryPanel != null) galleryPanel.SetActive(panel == galleryPanel);
 
             if (firstSelected != null && EventSystem.current != null)
                 EventSystem.current.SetSelectedGameObject(firstSelected.gameObject);
