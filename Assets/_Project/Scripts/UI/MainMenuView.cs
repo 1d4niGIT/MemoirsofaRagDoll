@@ -60,6 +60,7 @@ namespace RagDoll.UI
         // ---------- Botones (OnClick) ----------
         public void Play()
         {
+            CheckpointState.Clear();
             LevelIntroState.RequestIntro();
             SceneManager.LoadScene(firstLevelScene);
         }
