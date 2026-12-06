@@ -570,6 +570,8 @@ MonoBehaviour:
   knockbackSpeed: 7
   knockbackDuration: 0.2
   upwardBias: 0.4
+  holdWhenInside: 0
+  insidePenetration: 0.1
 --- !u!60 &1051923987186778363
 PolygonCollider2D:
   m_ObjectHideFlags: 0

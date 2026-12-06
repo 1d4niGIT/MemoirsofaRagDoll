@@ -10,24 +10,30 @@ namespace RagDoll.UI
     /// Pasar el mouse por encima selecciona el boton, asi solo hay UNO resaltado a la vez
     /// (el del mouse o el del teclado / mando).
     ///
-    /// Va en cada boton. Necesita un TMP_Text hijo (se busca solo).
+    /// Va en cada boton. Si la lista Labels esta vacia, usa TODOS los TMP_Text hijos,
+    /// asi funciona con botones que tienen varios textos (por ejemplo, columnas de letras).
     /// </summary>
     [RequireComponent(typeof(Selectable))]
     public class MenuButtonHighlight : MonoBehaviour, IPointerEnterHandler, ISelectHandler, IDeselectHandler
     {
-        [SerializeField] private TMP_Text label;
+        [Tooltip("Vacio = usa todos los TMP_Text hijos del boton")]
+        [SerializeField] private TMP_Text[] labels;
         [SerializeField] private Color normalColor = new Color(0.65f, 0.65f, 0.65f, 1f);
         [SerializeField] private Color selectedColor = new Color(1f, 0.95f, 0.7f, 1f);
         [SerializeField] private float selectedScale = 1.15f;
         [SerializeField] private float speed = 12f;
 
         private bool selected;
-        private Vector3 baseScale;
+        private Vector3[] baseScales;
 
         private void Awake()
         {
-            if (label == null) label = GetComponentInChildren<TMP_Text>();
-            baseScale = label.transform.localScale;
+            if (labels == null || labels.Length == 0)
+                labels = GetComponentsInChildren<TMP_Text>(true);
+
+            baseScales = new Vector3[labels.Length];
+            for (int i = 0; i < labels.Length; i++)
+                baseScales[i] = labels[i].transform.localScale;
         }
 
         private void OnEnable()
@@ -42,11 +48,17 @@ namespace RagDoll.UI
         private void Apply(float t)
         {
             // unscaledDeltaTime: anima tambien si el juego esta en pausa.
-            Vector3 targetScale = baseScale * (selected ? selectedScale : 1f);
             Color targetColor = selected ? selectedColor : normalColor;
+            float scale = selected ? selectedScale : 1f;
 
-            label.transform.localScale = Vector3.Lerp(label.transform.localScale, targetScale, t);
-            label.color = Color.Lerp(label.color, targetColor, t);
+            for (int i = 0; i < labels.Length; i++)
+            {
+                if (labels[i] == null) continue;
+
+                labels[i].transform.localScale =
+                    Vector3.Lerp(labels[i].transform.localScale, baseScales[i] * scale, t);
+                labels[i].color = Color.Lerp(labels[i].color, targetColor, t);
+            }
         }
 
         public void OnPointerEnter(PointerEventData eventData)
