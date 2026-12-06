@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: RadialWaveRevealMat
-  m_Shader: {fileID: 4800000, guid: b8368c81cec90b04da7f6577b28d8852, type: 3}
+  m_Shader: {fileID: 4800000, guid: 88de3f757ef7e8647892de1d7f7df90e, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -31,6 +31,10 @@ Material:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
+    - _Mask:
+        m_Texture: {fileID: 2800000, guid: b21dfa581d41bd747b9d1d2b2a9ac933, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _MaskTex:
         m_Texture: {fileID: 0}
         m_Scale: {x: 1, y: 1}
@@ -41,14 +45,18 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _Cutoff: 0.5
     - _EnableExternalAlpha: 0
+    - _MaxScale: 10
+    - _MinScale: 0.03
     - _Progress: 0
-    - _Softness: 0.08
+    - _Softness: 0.5
     - _WaveAmp: 0.04
     - _WaveSpeed: 3
     - _Waves: 8
     - _ZWrite: 0
     m_Colors:
+    - _Center: {r: 0.55, g: 0.49, b: 0, a: 0}
     - _Color: {r: 1, g: 1, b: 1, a: 1}
     - _RendererColor: {r: 1, g: 1, b: 1, a: 1}
   m_BuildTextureStacks: []

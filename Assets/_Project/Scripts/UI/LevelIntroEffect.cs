@@ -78,7 +78,7 @@ namespace RagDoll.UI
 
                 overlayMaterial.SetFloat(ProgressId, wave);
                 blackOverlay.alpha = 1f - fade;
-                dof.gaussianMaxRadius.value = Mathf.Lerp(maxBlurRadius, 0f, blur);
+                blurVolume.weight = 1f - blur;
                 yield return null;
             }
 

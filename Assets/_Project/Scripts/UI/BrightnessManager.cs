@@ -20,6 +20,7 @@ public class BrightnessManager : MonoBehaviour
         }
 
         Instance = this;
+        transform.SetParent(null);
         DontDestroyOnLoad(gameObject);
 
         Apply(PlayerPrefs.GetFloat(SaveKey, 1f));

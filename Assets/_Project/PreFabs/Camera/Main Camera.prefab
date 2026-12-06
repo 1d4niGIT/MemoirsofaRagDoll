@@ -12,7 +12,6 @@ GameObject:
   - component: {fileID: 8326988578831776509}
   - component: {fileID: 7905135453853921213}
   - component: {fileID: 7851766866814405740}
-  - component: {fileID: 2534846000003179550}
   - component: {fileID: 8644981126949207113}
   m_Layer: 0
   m_Name: Main Camera
@@ -71,7 +70,7 @@ Camera:
   far clip plane: 1000
   field of view: 60
   orthographic: 1
-  orthographic size: 6.5
+  orthographic size: 10
   m_Depth: -1
   m_CullingMask:
     serializedVersion: 2
@@ -139,25 +138,6 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
---- !u!114 &2534846000003179550
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3417551246541739487}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fac3c433f807ceb47b955fb45e265d12, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::RagDoll.Levels.CameraFollow2D
-  target: {fileID: 0}
-  offset: {x: 0, y: 1}
-  smoothTime: 0.15
-  followVertical: 1
-  useBounds: 0
-  minBounds: {x: -10, y: -5}
-  maxBounds: {x: 30, y: 10}
 --- !u!114 &8644981126949207113
 MonoBehaviour:
   m_ObjectHideFlags: 0
