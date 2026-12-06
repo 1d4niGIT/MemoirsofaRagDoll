@@ -40,6 +40,8 @@ namespace RagDoll.UI
 
         private void Update()
         {
+            if (PlayerDeathSequence.IsDying) return;
+
             Keyboard keyboard = Keyboard.current;
             Gamepad pad = Gamepad.current;
 
