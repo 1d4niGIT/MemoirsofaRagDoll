@@ -24,6 +24,7 @@ namespace RagDoll.Player
         private IHideable current;
         private Transform originalParent;
 
+        public PlayerSoundController playerSoundController;
         protected override void Awake()
         {
             base.Awake();
@@ -48,7 +49,7 @@ namespace RagDoll.Player
             current = target;
             current.Enter(gameObject);
             IsActive = true;
-
+            playerSoundController.playEsconderse();
             // Mientras esta escondido, el resto de habilidades se corta y se desactiva.
             foreach (AbilityBase ability in allAbilities)
             {

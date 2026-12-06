@@ -35,11 +35,13 @@ namespace RagDoll.Player
         private IAbility[] abilities;
         private bool isDead;
 
+        public PlayerSoundController playerSoundController;
         private void Awake()
         {
             body = GetComponent<Rigidbody2D>();
             input = GetComponent<IInputProvider>();      // GetComponent funciona con interfaces
             abilities = GetComponents<IAbility>();
+
 
             if (input == null)
                 Debug.LogError("PlayerController necesita un componente que implemente IInputProvider (ej. PlayerInput).", this);
@@ -89,10 +91,18 @@ namespace RagDoll.Player
         private void Move()
         {
             // Durante el empujon no se pisa la velocidad que dejo el golpe.
-            if (IsMovementLockedByKnockback) return;
+            if (IsMovementLockedByKnockback) 
+            {
+                playerSoundController.stopCaminar();
+                return;
+            }
 
             // Mientras otra habilidad manda (balanceo), no se toca la velocidad.
-            if (ExternalMovement) return;
+            if (ExternalMovement)
+            {
+                playerSoundController.stopCaminar();
+                return;
+            }
 
             float horizontal = MovementLocked ? 0f : input.Horizontal;
 
@@ -100,9 +110,28 @@ namespace RagDoll.Player
             velocity.x = horizontal * moveSpeed * SpeedMultiplier;
             body.linearVelocity = velocity;
 
+            bool isGrounded = Mathf.Abs(body.linearVelocity.y) <= 0.01f;
+            
+
             if (Mathf.Abs(horizontal) > 0.01f)
+            {
                 Flip(horizontal);
+                if (isGrounded)
+                    playerSoundController.playCaminar();
+            }
+            else
+            {
+                playerSoundController.stopCaminar();
+            }
+       
+        
+        
+        
+        
+        
+        
         }
+
 
         private void Flip(float direction)
         {
@@ -114,7 +143,11 @@ namespace RagDoll.Player
         private void HandlePlayerDied()
         {
             isDead = true;
-
+            if (playerSoundController != null)
+            {
+                playerSoundController.stopCaminar(true);
+                playerSoundController.playMuerte();
+            }
             foreach (IAbility ability in abilities)
                 ability.Cancel();
 

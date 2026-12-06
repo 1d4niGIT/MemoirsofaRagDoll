@@ -54,6 +54,7 @@ namespace RagDoll.Player
         [SerializeField, Range(8, 40)] private int trajectoryPoints = 24;
         [SerializeField] private LayerMask trajectoryBlockers;  // Ground y Soft: la guia se corta al chocar
 
+        [SerializeField] private PlayerSoundController playerSoundController; // Control de Sonido para esta habiliad (Nicolas F.)
         private PlayerController controller;
         private ThreadSupply thread;
         private IAimInput aimInput;
@@ -61,6 +62,9 @@ namespace RagDoll.Player
         private Collider2D bodyCollider;
         private Camera cam;
         private SlingshotAim slingshot;
+
+
+        
 
         // Tres cosas independientes que pueden ocurrir a la vez:
         private bool isAiming;              // clic apretado, apuntando
@@ -104,6 +108,8 @@ namespace RagDoll.Player
         protected override void Awake()
         {
             base.Awake();
+            if (playerSoundController == null)
+                playerSoundController = GetComponent<PlayerSoundController>();
             controller = GetComponent<PlayerController>();
             thread = GetComponent<ThreadSupply>();
             aimInput = GetComponent<IAimInput>();
@@ -297,7 +303,9 @@ namespace RagDoll.Player
             flyingPin.Embedded += HandlePinEmbedded;
             flyingPin.Failed += HandlePinFailed;
             flyingPin.Launch(direction, speed, bodyCollider);
-
+            
+            playerSoundController.playLanzarBalanceo();  //sonido de lanzar gancho Nicolas F.
+           
             // El alfiler nuevo no debe chocar con el alfiler en el que ya cuelga Mino.
             if (pin != null)
                 Physics2D.IgnoreCollision(flyingPin.GetComponent<Collider2D>(), pin.GetComponent<Collider2D>());
@@ -308,6 +316,8 @@ namespace RagDoll.Player
         private void HandlePinEmbedded(PinProjectile embeddedPin)
         {
             if (embeddedPin != flyingPin) return;
+
+            playerSoundController.playEnganchadoBalanceo(); //sonido de engache del alfiiler a cualquier objeto
 
             UnsubscribeFlying(embeddedPin);
             flyingPin = null;

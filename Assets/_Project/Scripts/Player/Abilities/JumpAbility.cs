@@ -31,6 +31,8 @@ namespace RagDoll.Player
         private float jumpStartTime;
         private PlayerController controller;
 
+        [SerializeField] private PlayerSoundController playerSoundController;
+
         protected override void Awake()
         {
             base.Awake();
@@ -81,6 +83,8 @@ namespace RagDoll.Player
             Vector2 velocity = Body.linearVelocity;
             velocity.y = jumpForce;
             Body.linearVelocity = velocity;
+
+            playerSoundController.playSaltar();
 
             jumpStartTime = Time.time;
             IsActive = true;

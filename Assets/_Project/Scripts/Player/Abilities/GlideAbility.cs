@@ -14,7 +14,7 @@ namespace RagDoll.Player
     {
         [SerializeField] private float maxFallSpeed = 2f;       // caida maxima mientras planea
         [SerializeField] private float minFallToGlide = 0.1f;   // evita activarla durante la subida
-
+        [SerializeField] private PlayerSoundController playerSoundController;
         public override void HandleInput(IInputProvider input)
         {
             bool isFalling = Body.linearVelocity.y < -minFallToGlide;
@@ -32,6 +32,7 @@ namespace RagDoll.Player
                 velocity.y = -maxFallSpeed;
 
             Body.linearVelocity = velocity;
+            playerSoundController.playPlanear();
         }
     }
 }

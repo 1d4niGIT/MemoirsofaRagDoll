@@ -26,6 +26,8 @@ namespace RagDoll.Player
         public bool IsAlive => CurrentHealth > 0;
         public bool IsInvulnerable => Time.time < invulnerableUntil;
 
+        public PlayerSoundController playerSoundController;
+
         private void Awake()
         {
             CurrentHealth = maxHealth;
@@ -89,7 +91,7 @@ namespace RagDoll.Player
 
             int lost = CurrentHealth;
             CurrentHealth = 0;
-
+           
             // Al morir de golpe tambien sale el relleno (mismo VFX que al perderlo por un golpe).
             GameEvents.RaiseStuffingHit(lost);
             GameEvents.RaiseHealthChanged(CurrentHealth, maxHealth);
