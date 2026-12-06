@@ -7285,15 +7285,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 174007632161587421, guid: 4799e865243432542acaac408728ab57, type: 3}
       propertyPath: m_AnchorMax.x
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 174007632161587421, guid: 4799e865243432542acaac408728ab57, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 174007632161587421, guid: 4799e865243432542acaac408728ab57, type: 3}
       propertyPath: m_AnchorMin.x
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3814626318936109001, guid: 4799e865243432542acaac408728ab57, type: 3}
       propertyPath: m_Pivot.x
@@ -7377,15 +7377,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5612437927048174652, guid: 4799e865243432542acaac408728ab57, type: 3}
       propertyPath: m_AnchorMax.x
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5612437927048174652, guid: 4799e865243432542acaac408728ab57, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 5702435866590583034, guid: 4799e865243432542acaac408728ab57, type: 3}
       propertyPath: m_Name
       value: Iluminacion
+      objectReference: {fileID: 0}
+    - target: {fileID: 5702435866590583034, guid: 4799e865243432542acaac408728ab57, type: 3}
+      propertyPath: m_IsActive
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
