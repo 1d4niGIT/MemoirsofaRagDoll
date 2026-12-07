@@ -45,6 +45,7 @@ namespace RagDoll.Player
 
         [Header("Visual (opcional)")]
         [SerializeField] private LineRenderer threadLine;       // hilo hacia el alfiler
+        [SerializeField] private Transform threadAnchor;        // (opcional) de donde sale el hilo, ej. las manos de Mino; si esta vacio sale del centro
         [SerializeField] private LineRenderer flyingThreadLine; // hilo del alfiler en vuelo mientras cuelgas (si se deja vacio, se crea una copia de threadLine)
         [SerializeField] private LineRenderer aimLine;          // linea de arrastre: de Mino hacia el puntero
         [SerializeField] private Transform rangeIndicator;      // la cupula: objeto FUERA de Mino, se muestra al apuntar
@@ -92,15 +93,17 @@ namespace RagDoll.Player
         /// <summary>Se publica cuando sale un alfiler (lo usa el PlayerAnimator para la animacion de lanzar).</summary>
         public event System.Action Launched;
 
-        private Vector2 BodyCenter =>
-            bodyCollider != null ? (Vector2)bodyCollider.bounds.center : (Vector2)transform.position;
+        // El centro se calcula con el offset que tenia el collider al empezar, asi no se mueve
+        // si el PlayerAnimator cambia el collider (planear/colgar) y el hilo no pega un salto.
+        private Vector2 bodyOffset;
+
+        private Vector2 BodyCenter => transform.TransformPoint(bodyOffset);
 
         private Vector2 VisualCenter
         {
             get
             {
-                if (bodyCollider == null) return transform.position;
-                return transform.TransformPoint(bodyCollider.offset);
+                return transform.TransformPoint(bodyOffset);
             }
         }
 
@@ -112,6 +115,7 @@ namespace RagDoll.Player
             aimInput = GetComponent<IAimInput>();
             killable = GetComponent<IKillable>();
             bodyCollider = GetComponent<Collider2D>();
+            if (bodyCollider != null) bodyOffset = bodyCollider.offset;
             cam = Camera.main;
             slingshot = new SlingshotAim(maxDragDistance);
             trajectoryBuffer = new Vector3[trajectoryPoints];
@@ -470,7 +474,7 @@ namespace RagDoll.Player
             line.enabled = target != null;
             if (target == null) return;
 
-            line.SetPosition(0, VisualCenter);
+            line.SetPosition(0, threadAnchor != null ? (Vector2)threadAnchor.position : VisualCenter);
             line.SetPosition(1, target.position);
         }
 

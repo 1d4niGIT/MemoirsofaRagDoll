@@ -375,6 +375,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1b40ea5db5629ce4eb9e000e2b5de943, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RagDoll.Hazards.NeedleHazard
+  data: {fileID: 11400000, guid: b7c86f902d4c400980e035732b062cdf, type: 2}
   damage: 20
   hitInterval: 1
   snagLines: 4

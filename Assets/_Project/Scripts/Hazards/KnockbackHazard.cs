@@ -22,16 +22,10 @@ namespace RagDoll.Hazards
     /// </summary>
     public abstract class KnockbackHazard : HazardBase
     {
-        [Header("Golpe repetido")]
-        [SerializeField] private float hitInterval = 1f;
+        [Header("Datos (dano, golpe repetido, hilo y empujon)")]
+        [SerializeField] private HazardData data;
 
-        [Header("Hilo que se suelta (VFX)")]
-        [SerializeField] private int snagLines = 2;   // lineas de hilo que salen de Mino al golpearlo
-
-        [Header("Empujon")]
-        [SerializeField] private float knockbackSpeed = 7f;
-        [SerializeField] private float knockbackDuration = 0.2f;
-        [SerializeField, Range(0f, 1f)] private float upwardBias = 0.4f;
+        protected override int Damage => data.damage;
 
         [Header("Atrapado dentro de la barrera solida")]
         [SerializeField] private bool holdWhenInside = false;      // SOLO para pencas por las que se pasa agachado: dejarlo quieto en vez de expulsarlo
@@ -57,6 +51,9 @@ namespace RagDoll.Hazards
 
             noFilter = ContactFilter2D.noFilter;   // propiedad estatica (NoFilter() quedo obsoleto en Unity 6)
 
+            if (data == null)
+                Debug.LogError(name + " necesita un HazardData asignado.", this);
+
             if (damageTrigger == null)
                 Debug.LogWarning(name + " necesita un Collider2D con Is Trigger (dano) ademas del solido.", this);
         }
@@ -65,9 +62,9 @@ namespace RagDoll.Hazards
 
         protected override void OnHit(IDamageable target, Collider2D other)
         {
-            nextHitTime = Time.time + hitInterval;
+            nextHitTime = Time.time + data.hitInterval;
             base.OnHit(target, other);      // dano normal
-            GameEvents.RaiseSnagged(other, ContactPoint(other), snagLines);   // aviso para el VFX
+            GameEvents.RaiseSnagged(other, ContactPoint(other), data.snagLines);   // aviso para el VFX
             OnHitExtra(other);              // efectos propios de la hija
 
             IKnockbackable pushable = other.GetComponentInParent<IKnockbackable>();
@@ -84,7 +81,7 @@ namespace RagDoll.Hazards
                 return;
             }
 
-            pushable.ApplyKnockback(PushDirection(other) * knockbackSpeed, knockbackDuration);
+            pushable.ApplyKnockback(PushDirection(other) * data.knockbackSpeed, data.knockbackDuration);
         }
 
         private void FixedUpdate()
@@ -184,7 +181,7 @@ namespace RagDoll.Hazards
             if (dir.sqrMagnitude < 0.0001f) dir = center - (Vector2)transform.position;
             if (dir.sqrMagnitude < 0.0001f) dir = Vector2.up;
 
-            dir.y += upwardBias;
+            dir.y += data.upwardBias;
             return dir.normalized;
         }
     }

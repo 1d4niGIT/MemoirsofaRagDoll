@@ -20,6 +20,7 @@ namespace RagDoll.Player
     ///   IsCrouching (bool)    agachado
     ///   IsGliding (bool)      planeando
     ///   IsAiming (bool)       apuntando con el clic apretado
+    ///   IsSwinging (bool)     colgado del hilo, balanceandose
     ///   IsHidden (bool)       escondido
     ///   Hurt (trigger)        recibio daño
     ///   Died (trigger)        murio
@@ -28,6 +29,10 @@ namespace RagDoll.Player
     public class PlayerAnimator : MonoBehaviour
     {
         [SerializeField] private Animator animator; // si esta vacio, lo busca en los hijos
+        [SerializeField] private Vector2 glideColliderOffset = new Vector2(0.04f, 1.41f); // collider al planear y colgar del hilo
+        [SerializeField] private Vector2 glideColliderSize = new Vector2(1.11f, 0.9f);
+        [SerializeField] private Transform groundCheck;   // si esta vacio, busca el hijo "GroundCheck"
+        [SerializeField] private Vector2 swingGroundCheckPos; // posicion local del GroundCheck al balancearse (en los pies)
 
         private static readonly int SpeedHash = Animator.StringToHash("Speed");
         private static readonly int VerticalSpeedHash = Animator.StringToHash("VerticalSpeed");
@@ -35,6 +40,7 @@ namespace RagDoll.Player
         private static readonly int IsCrouchingHash = Animator.StringToHash("IsCrouching");
         private static readonly int IsGlidingHash = Animator.StringToHash("IsGliding");
         private static readonly int IsAimingHash = Animator.StringToHash("IsAiming");
+        private static readonly int IsSwingingHash = Animator.StringToHash("IsSwinging");
         private static readonly int IsHiddenHash = Animator.StringToHash("IsHidden");
         private static readonly int HurtHash = Animator.StringToHash("Hurt");
         private static readonly int DiedHash = Animator.StringToHash("Died");
@@ -47,7 +53,12 @@ namespace RagDoll.Player
         private CrouchAbility crouch; // pueden ser null si el jugador no las tiene
         private GlideAbility glide;
         private SwingAbility swing;
+        private CapsuleCollider2D bodyCollider;
+        private Vector2 baseColliderOffset;
+        private Vector2 baseColliderSize;
+        private Vector2 baseGroundCheckPos;
         private bool isDead;
+        private bool wasAiming;
 
         private void Awake()
         {
@@ -56,9 +67,18 @@ namespace RagDoll.Player
             crouch = GetComponent<CrouchAbility>();
             glide = GetComponent<GlideAbility>();
             swing = GetComponent<SwingAbility>();
+            bodyCollider = GetComponent<CapsuleCollider2D>();
+            if (bodyCollider != null)
+            {
+                baseColliderOffset = bodyCollider.offset;
+                baseColliderSize = bodyCollider.size;
+            }
 
             if (animator == null)
                 animator = GetComponentInChildren<Animator>();
+
+            if (groundCheck == null) groundCheck = transform.Find("GroundCheck");
+            if (groundCheck != null) baseGroundCheckPos = groundCheck.localPosition;
 
             CacheParameters();
         }
@@ -89,8 +109,23 @@ namespace RagDoll.Player
             SetFloat(VerticalSpeedHash, velocity.y);
             SetBool(IsGroundedHash, ground != null && ground.IsGrounded);
             SetBool(IsCrouchingHash, crouch != null && crouch.IsActive);
-            SetBool(IsGlidingHash, glide != null && glide.IsActive);
-            SetBool(IsAimingHash, swing != null && swing.IsAiming);
+            bool gliding = glide != null && glide.IsActive;
+            SetBool(IsGlidingHash, gliding);
+            bool airCollider = gliding || (swing != null && swing.IsSwinging);
+            if (bodyCollider != null)
+            {
+                bodyCollider.offset = airCollider ? glideColliderOffset : baseColliderOffset;
+                bodyCollider.size = airCollider ? glideColliderSize : baseColliderSize;
+            }
+            if (groundCheck != null)
+                groundCheck.localPosition = swing != null && swing.IsSwinging ? swingGroundCheckPos : baseGroundCheckPos;
+            // Un trigger queda guardado hasta que alguien lo usa: al empezar a apuntar se limpia
+            // para que un "Launch" viejo no salte directo a la animacion de lanzar.
+            bool aiming = swing != null && swing.IsAiming;
+            if (aiming && !wasAiming) ResetTrigger(LaunchHash);
+            wasAiming = aiming;
+            SetBool(IsAimingHash, aiming);
+            SetBool(IsSwingingHash, swing != null && swing.IsSwinging);
         }
 
         // ---------- Eventos ----------

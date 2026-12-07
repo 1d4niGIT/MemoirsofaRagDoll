@@ -99,6 +99,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 24ef5d7c8d41a1842b63d5c679808323, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RagDoll.Hazards.ScissorsHazard
+  data: {fileID: 11400000, guid: 3d8dfa9790e2459fa28719b38957d40a, type: 2}
   damage: 15
   hitInterval: 1
   snagLines: 3

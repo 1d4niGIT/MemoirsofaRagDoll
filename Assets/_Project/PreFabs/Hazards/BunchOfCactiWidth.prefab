@@ -212,6 +212,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 01798343f99b558459cd622c83c28ea1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RagDoll.Hazards.PencaHazard
+  data: {fileID: 11400000, guid: d8835e89a9d045909aeffa2994668718, type: 2}
   damage: 20
   hitInterval: 1
   snagLines: 2

@@ -19,13 +19,16 @@ namespace RagDoll.Hazards
     {
         [SerializeField] protected int damage = 1;
 
+        /// <summary>Dano que hace. Las hijas pueden sacarlo de otro lado (ej. un HazardData).</summary>
+        protected virtual int Damage => damage;
+
         /// <summary>Gancho: la amenaza puede estar "apagada" (ej. tijeras abiertas/cerradas).</summary>
         protected virtual bool CanHit() => true;
 
         /// <summary>Gancho: que pasa al golpear. Por defecto aplica el dano.</summary>
         protected virtual void OnHit(IDamageable target)
         {
-            target.TakeDamage(damage);
+            target.TakeDamage(Damage);
         }
 
         /// <summary>
@@ -58,4 +61,4 @@ namespace RagDoll.Hazards
             OnHit(target, other);
         }
     }
-}
+}

@@ -741,6 +741,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 01798343f99b558459cd622c83c28ea1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RagDoll.Hazards.PencaHazard
+  data: {fileID: 11400000, guid: bb75dcffcf7f414c9d7f73d6674eac08, type: 2}
   damage: 10
   hitInterval: 1
   knockbackSpeed: 7
