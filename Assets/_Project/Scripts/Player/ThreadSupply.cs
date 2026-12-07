@@ -18,9 +18,6 @@ namespace RagDoll.Player
         public float Max => maxThread;
         public bool IsEmpty => Current <= 0f;
 
-        /// <summary>Un escondite (la oveja) esta recargando el hilo: el relleno espera hasta que el hilo este lleno.</summary>
-        public bool PriorityRecharge { get; set; }
-
         private void Awake()
         {
             Current = Mathf.Clamp(startThread, 0f, maxThread);

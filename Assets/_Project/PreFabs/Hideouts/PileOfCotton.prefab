@@ -116,7 +116,7 @@ Transform:
   m_GameObject: {fileID: 3907481051267234051}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.14, y: -0.663, z: 0}
+  m_LocalPosition: {x: 0.122, y: -0.922, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -132,7 +132,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7633425721013920765}
   - component: {fileID: 1999970967597893408}
-  - component: {fileID: 4519401942668667582}
+  - component: {fileID: 2582287471345926212}
   m_Layer: 7
   m_Name: PileOfCotton
   m_TagString: Untagged
@@ -193,7 +193,7 @@ CircleCollider2D:
   m_CompositeOrder: 0
   m_Offset: {x: 0.08290136, y: -0.1415301}
   m_Radius: 0.6245067
---- !u!114 &4519401942668667582
+--- !u!114 &2582287471345926212
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -202,7 +202,20 @@ MonoBehaviour:
   m_GameObject: {fileID: 9183283613164547219}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 8f84799a4e5c17a458a2ad62fb92aaa9, type: 3}
+  m_Script: {fileID: 11500000, guid: ded6b62798d4e064fb31990e02e86c91, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::RagDoll.Hideables.HideableBase
+  m_EditorClassIdentifier: Assembly-CSharp::RagDoll.Hideables.CottonPileHideable
   hidePoint: {fileID: 3084553083369929352}
+  maxWool: 40
+  woolDrainPerSecond: 4
+  threadPerWool: 1
+  stuffingPerSecond: 5
+  woolPerStuffing: 1
+  minAlpha: 0.35
+  blinkBelow: 0.1
+  blinkSpeed: 10
+  blinkLowAlpha: 0.05
+  disableDelay: 0.5
+  onDepleted:
+    m_PersistentCalls:
+      m_Calls: []

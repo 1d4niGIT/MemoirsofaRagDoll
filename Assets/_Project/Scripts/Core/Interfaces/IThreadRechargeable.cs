@@ -11,8 +11,5 @@ namespace RagDoll.Core
 
         /// <summary>Suma hilo. Devuelve false si ya estaba lleno.</summary>
         bool Add(float amount);
-
-        /// <summary>True mientras un escondite esta recargando el hilo (el relleno espera).</summary>
-        bool PriorityRecharge { get; set; }
     }
 }

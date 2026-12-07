@@ -80,6 +80,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RagDoll.Hideables.SheepHideable
   hidePoint: {fileID: 4944512840104678093}
+  maxWool: 20
+  woolDrainPerSecond: 4
+  threadPerWool: 1
+  stuffingPerSecond: 5
+  woolPerStuffing: 1
   distanceLeft: 3
   distanceRight: 3
   speed: 1
@@ -93,9 +98,6 @@ MonoBehaviour:
   idleTime: {x: 2, y: 4}
   grazeChance: 0.4
   headUpTime: 0.5
-  maxWool: 25
-  woolDrainPerSecond: 2.5
-  threadPerWool: 4
   regrowSeconds: 20
   animator: {fileID: 1885138190469935683}
   visual: {fileID: 1998415365713383828}

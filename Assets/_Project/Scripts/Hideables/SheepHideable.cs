@@ -23,7 +23,7 @@ namespace RagDoll.Hideables
     /// Deja la escala de la oveja y de su HidePoint en (1, 1, 1).
     /// </summary>
     [RequireComponent(typeof(Rigidbody2D), typeof(Collider2D))]
-    public class SheepHideable : HideableBase
+    public class SheepHideable : WoolHideable
     {
         [Header("Patrulla")]
         [SerializeField] private float distanceLeft = 3f;    // limite A: distancia a la izquierda del punto inicial
@@ -41,9 +41,6 @@ namespace RagDoll.Hideables
         [SerializeField] private float headUpTime = 0.5f;  // al terminar de pastar, espera quieta mientras levanta la cabeza (duracion de esa animacion)
 
         [Header("Lana")]
-        [SerializeField] private float maxWool = 25f;
-        [SerializeField] private float woolDrainPerSecond = 2.5f; // lana que pierde por segundo al recargar a Mino
-        [SerializeField] private float threadPerWool = 4f;        // hilo que recibe Mino por cada punto de lana (25 x 4 = 100)
         [SerializeField] private float regrowSeconds = 20f;       // tiempo en recuperar toda la lana
 
         [Header("Visual")]
@@ -59,7 +56,6 @@ namespace RagDoll.Hideables
 
         private Rigidbody2D body;
         private Collider2D col;
-        private IThreadRechargeable occupantThread;
 
         private State state;
         private float stateTimer;
@@ -71,16 +67,9 @@ namespace RagDoll.Hideables
         private Transform hideTransform;
         private float hideBaseX;
 
-        private float wool;
-        private bool isShorn;
-
-        /// <summary>Sin lana no se puede entrar; si Mino estaba dentro, HideAbility lo hace salir.</summary>
-        public override bool IsOpen => !isShorn;
-
-        public override bool CanHide(GameObject hider) => IsOpen && base.CanHide(hider);
-
-        private void Awake()
+        protected override void Awake()
         {
+            base.Awake();
             body = GetComponent<Rigidbody2D>();
             col = GetComponent<Collider2D>();
             if (animator == null) animator = GetComponentInChildren<Animator>();
@@ -92,21 +81,9 @@ namespace RagDoll.Hideables
             startX = transform.position.x;
             hideTransform = HidePoint;
             hideBaseX = hideTransform.localPosition.x;   // posicion con el arte sin voltear
-            wool = maxWool;
             direction = Random.value < 0.5f ? -1 : 1;
             ApplyController();
             StartWalking();
-        }
-
-        protected override void OnEntered(GameObject hider)
-        {
-            occupantThread = hider.GetComponent<IThreadRechargeable>();
-        }
-
-        protected override void OnExited(GameObject hider)
-        {
-            if (occupantThread != null) occupantThread.PriorityRecharge = false;
-            occupantThread = null;
         }
 
         private void Update()
@@ -126,51 +103,14 @@ namespace RagDoll.Hideables
 
         private void UpdateWool()
         {
-            bool draining = false;
-
-            if (occupantThread != null)
-            {
-                bool needsThread = !isShorn && wool > 0f && occupantThread.Current < occupantThread.Max;
-                occupantThread.PriorityRecharge = needsThread;
-
-                if (needsThread)
-                {
-                    draining = true;
-
-                    float woolUsed = Mathf.Min(woolDrainPerSecond * Time.deltaTime, wool);
-                    float threadGiven = woolUsed * threadPerWool;
-
-                    float space = occupantThread.Max - occupantThread.Current;
-                    if (threadGiven > space)
-                    {
-                        threadGiven = space;
-                        woolUsed = space / threadPerWool;
-                    }
-
-                    occupantThread.Add(threadGiven);
-                    wool -= woolUsed;
-
-                    if (wool <= 0.0001f)
-                    {
-                        wool = 0f;
-                        SetShorn(true);
-                        occupantThread.PriorityRecharge = false;
-                    }
-                }
-            }
-
-            // La lana crece sola cuando no se la estan quitando.
-            if (!draining && wool < maxWool)
-            {
-                wool = Mathf.Min(maxWool, wool + maxWool / regrowSeconds * Time.deltaTime);
-                if (isShorn && wool >= maxWool) SetShorn(false);
-            }
+            // La lana crece sola cuando no se la estan quitando (la logica de gasto esta en WoolHideable).
+            if (!ConsumeForOccupant())
+                AddWool(MaxWool / regrowSeconds * Time.deltaTime);
         }
 
-        private void SetShorn(bool shorn)
+        /// <summary>Esquilada (true) o con lana otra vez (false): cambia el visual.</summary>
+        protected override void OnDepletedChanged(bool depleted)
         {
-            if (isShorn == shorn) return;
-            isShorn = shorn;
             ApplyController();
         }
 
@@ -178,7 +118,7 @@ namespace RagDoll.Hideables
         {
             if (animator == null) return;
 
-            RuntimeAnimatorController controller = isShorn ? shornController : woolController;
+            RuntimeAnimatorController controller = IsDepleted ? shornController : woolController;
             if (controller != null && animator.runtimeAnimatorController != controller)
                 animator.runtimeAnimatorController = controller;
         }

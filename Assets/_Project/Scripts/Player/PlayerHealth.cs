@@ -13,7 +13,7 @@ namespace RagDoll.Player
     /// Esta clase NO sabe nada de barras de vida, sonidos ni animaciones:
     /// solo gestiona el numero y publica eventos para que otros sistemas reaccionen.
     /// </summary>
-    public class PlayerHealth : MonoBehaviour, IDamageable, IKillable
+    public class PlayerHealth : MonoBehaviour, IDamageable, IKillable, IHealable
     {
         [SerializeField] private int maxHealth = 100;
         [SerializeField] private float invulnerabilityTime = 1f; // margen tras recibir dano
@@ -25,6 +25,9 @@ namespace RagDoll.Player
         public int MaxHealth => maxHealth;
         public bool IsAlive => CurrentHealth > 0;
         public bool IsInvulnerable => Time.time < invulnerableUntil;
+
+        /// <summary>True mientras un escondite con lana cura a Mino: StuffingRegen no lo cura por su cuenta.</summary>
+        public bool IsHealedExternally { get; set; }
 
         private void Awake()
         {

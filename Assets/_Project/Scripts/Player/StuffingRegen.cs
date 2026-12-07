@@ -34,8 +34,8 @@ namespace RagDoll.Player
 
         private void Update()
         {
-            // Escondido en una oveja que recarga el hilo: primero el hilo, y el relleno recien despues.
-            float rate = isHidden ? (thread.PriorityRecharge ? 0f : regenHidden) : (thread.IsEmpty ? 0f : regenWithThread);
+            // Si el escondite (oveja, pila de algodon) cura a Mino, Mino no se cura por su cuenta.
+            float rate = isHidden ? (health.IsHealedExternally ? 0f : regenHidden) : (thread.IsEmpty ? 0f : regenWithThread);
 
             if (!health.IsAlive || rate <= 0f || health.CurrentHealth >= health.MaxHealth)
             {
