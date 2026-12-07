@@ -19,6 +19,7 @@ namespace RagDoll.Player
     ///   IsGrounded (bool)     tocando el suelo
     ///   IsCrouching (bool)    agachado
     ///   IsGliding (bool)      planeando
+    ///   IsStomping (bool)     cayendo en picada (Ctrl en el aire)
     ///   IsAiming (bool)       apuntando con el clic apretado
     ///   IsSwinging (bool)     colgado del hilo, balanceandose
     ///   IsHidden (bool)       escondido
@@ -29,8 +30,10 @@ namespace RagDoll.Player
     public class PlayerAnimator : MonoBehaviour
     {
         [SerializeField] private Animator animator; // si esta vacio, lo busca en los hijos
-        [SerializeField] private Vector2 glideColliderOffset = new Vector2(0.04f, 1.41f); // collider al planear y colgar del hilo
+        [SerializeField] private Vector2 glideColliderOffset = new Vector2(0.04f, 1.41f); // collider al planear
         [SerializeField] private Vector2 glideColliderSize = new Vector2(1.11f, 0.9f);
+        [SerializeField] private Vector2 swingColliderOffset = new Vector2(0.04f, 1.41f); // collider al balancearse
+        [SerializeField] private Vector2 swingColliderSize = new Vector2(1.11f, 0.9f);
         [SerializeField] private Transform groundCheck;   // si esta vacio, busca el hijo "GroundCheck"
         [SerializeField] private Vector2 swingGroundCheckPos; // posicion local del GroundCheck al balancearse (en los pies)
 
@@ -39,6 +42,7 @@ namespace RagDoll.Player
         private static readonly int IsGroundedHash = Animator.StringToHash("IsGrounded");
         private static readonly int IsCrouchingHash = Animator.StringToHash("IsCrouching");
         private static readonly int IsGlidingHash = Animator.StringToHash("IsGliding");
+        private static readonly int IsStompingHash = Animator.StringToHash("IsStomping");
         private static readonly int IsAimingHash = Animator.StringToHash("IsAiming");
         private static readonly int IsSwingingHash = Animator.StringToHash("IsSwinging");
         private static readonly int IsHiddenHash = Animator.StringToHash("IsHidden");
@@ -52,6 +56,7 @@ namespace RagDoll.Player
         private GroundSensor ground;
         private CrouchAbility crouch; // pueden ser null si el jugador no las tiene
         private GlideAbility glide;
+        private StompAbility stomp;
         private SwingAbility swing;
         private CapsuleCollider2D bodyCollider;
         private Vector2 baseColliderOffset;
@@ -59,6 +64,7 @@ namespace RagDoll.Player
         private Vector2 baseGroundCheckPos;
         private bool isDead;
         private bool wasAiming;
+        private int lastColliderMode;
 
         private void Awake()
         {
@@ -66,6 +72,7 @@ namespace RagDoll.Player
             ground = GetComponent<GroundSensor>();
             crouch = GetComponent<CrouchAbility>();
             glide = GetComponent<GlideAbility>();
+            stomp = GetComponent<StompAbility>();
             swing = GetComponent<SwingAbility>();
             bodyCollider = GetComponent<CapsuleCollider2D>();
             if (bodyCollider != null)
@@ -111,11 +118,28 @@ namespace RagDoll.Player
             SetBool(IsCrouchingHash, crouch != null && crouch.IsActive);
             bool gliding = glide != null && glide.IsActive;
             SetBool(IsGlidingHash, gliding);
-            bool airCollider = gliding || (swing != null && swing.IsSwinging);
-            if (bodyCollider != null)
+            SetBool(IsStompingHash, stomp != null && stomp.IsActive);
+            bool swinging = swing != null && swing.IsSwinging;
+            int colliderMode = swinging ? 2 : (gliding ? 1 : 0); // 0 normal, 1 planeo, 2 balanceo
+            // Solo se toca el collider al cambiar de modo; asi no pisa el de agacharse.
+            if (bodyCollider != null && colliderMode != lastColliderMode)
             {
-                bodyCollider.offset = airCollider ? glideColliderOffset : baseColliderOffset;
-                bodyCollider.size = airCollider ? glideColliderSize : baseColliderSize;
+                lastColliderMode = colliderMode;
+                if (colliderMode == 2)
+                {
+                    bodyCollider.offset = swingColliderOffset;
+                    bodyCollider.size = swingColliderSize;
+                }
+                else if (colliderMode == 1)
+                {
+                    bodyCollider.offset = glideColliderOffset;
+                    bodyCollider.size = glideColliderSize;
+                }
+                else if (crouch == null || !crouch.IsActive)
+                {
+                    bodyCollider.offset = baseColliderOffset;
+                    bodyCollider.size = baseColliderSize;
+                }
             }
             if (groundCheck != null)
                 groundCheck.localPosition = swing != null && swing.IsSwinging ? swingGroundCheckPos : baseGroundCheckPos;
