@@ -89,6 +89,9 @@ namespace RagDoll.Player
         /// <summary>Apuntando con el clic apretado (util para el PlayerAnimator).</summary>
         public bool IsAiming => isAiming;
 
+        /// <summary>Se publica cuando sale un alfiler (lo usa el PlayerAnimator para la animacion de lanzar).</summary>
+        public event System.Action Launched;
+
         private Vector2 BodyCenter =>
             bodyCollider != null ? (Vector2)bodyCollider.bounds.center : (Vector2)transform.position;
 
@@ -297,6 +300,7 @@ namespace RagDoll.Player
             flyingPin.Embedded += HandlePinEmbedded;
             flyingPin.Failed += HandlePinFailed;
             flyingPin.Launch(direction, speed, bodyCollider);
+            Launched?.Invoke();
 
             // El alfiler nuevo no debe chocar con el alfiler en el que ya cuelga Mino.
             if (pin != null)

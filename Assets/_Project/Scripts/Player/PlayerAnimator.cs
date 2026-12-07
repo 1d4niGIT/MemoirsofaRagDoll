@@ -19,9 +19,11 @@ namespace RagDoll.Player
     ///   IsGrounded (bool)     tocando el suelo
     ///   IsCrouching (bool)    agachado
     ///   IsGliding (bool)      planeando
+    ///   IsAiming (bool)       apuntando con el clic apretado
     ///   IsHidden (bool)       escondido
     ///   Hurt (trigger)        recibio daño
     ///   Died (trigger)        murio
+    ///   Launch (trigger)      salio un alfiler
     /// </summary>
     public class PlayerAnimator : MonoBehaviour
     {
@@ -32,9 +34,11 @@ namespace RagDoll.Player
         private static readonly int IsGroundedHash = Animator.StringToHash("IsGrounded");
         private static readonly int IsCrouchingHash = Animator.StringToHash("IsCrouching");
         private static readonly int IsGlidingHash = Animator.StringToHash("IsGliding");
+        private static readonly int IsAimingHash = Animator.StringToHash("IsAiming");
         private static readonly int IsHiddenHash = Animator.StringToHash("IsHidden");
         private static readonly int HurtHash = Animator.StringToHash("Hurt");
         private static readonly int DiedHash = Animator.StringToHash("Died");
+        private static readonly int LaunchHash = Animator.StringToHash("Launch");
 
         private readonly HashSet<int> availableParameters = new HashSet<int>();
 
@@ -42,6 +46,7 @@ namespace RagDoll.Player
         private GroundSensor ground;
         private CrouchAbility crouch; // pueden ser null si el jugador no las tiene
         private GlideAbility glide;
+        private SwingAbility swing;
         private bool isDead;
 
         private void Awake()
@@ -50,6 +55,7 @@ namespace RagDoll.Player
             ground = GetComponent<GroundSensor>();
             crouch = GetComponent<CrouchAbility>();
             glide = GetComponent<GlideAbility>();
+            swing = GetComponent<SwingAbility>();
 
             if (animator == null)
                 animator = GetComponentInChildren<Animator>();
@@ -62,6 +68,7 @@ namespace RagDoll.Player
             GameEvents.OnPlayerDamaged += HandlePlayerDamaged;
             GameEvents.OnPlayerDied += HandlePlayerDied;
             GameEvents.OnPlayerHidden += HandlePlayerHidden;
+            if (swing != null) swing.Launched += HandleLaunched;
         }
 
         private void OnDisable()
@@ -69,6 +76,7 @@ namespace RagDoll.Player
             GameEvents.OnPlayerDamaged -= HandlePlayerDamaged;
             GameEvents.OnPlayerDied -= HandlePlayerDied;
             GameEvents.OnPlayerHidden -= HandlePlayerHidden;
+            if (swing != null) swing.Launched -= HandleLaunched;
         }
 
         private void Update()
@@ -82,6 +90,7 @@ namespace RagDoll.Player
             SetBool(IsGroundedHash, ground != null && ground.IsGrounded);
             SetBool(IsCrouchingHash, crouch != null && crouch.IsActive);
             SetBool(IsGlidingHash, glide != null && glide.IsActive);
+            SetBool(IsAimingHash, swing != null && swing.IsAiming);
         }
 
         // ---------- Eventos ----------
@@ -97,6 +106,8 @@ namespace RagDoll.Player
             ResetTrigger(HurtHash); // el daño letal publica "daño" y luego "muerte": se queda solo la muerte
             SetTrigger(DiedHash);
         }
+
+        private void HandleLaunched() => SetTrigger(LaunchHash);
 
         private void HandlePlayerHidden(bool isHidden)
         {
