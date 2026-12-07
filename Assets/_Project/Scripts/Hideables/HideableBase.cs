@@ -21,6 +21,8 @@ namespace RagDoll.Hideables
 
         protected GameObject Occupant { get; private set; }
 
+        public virtual bool IsOpen => true;
+
         public virtual bool CanHide(GameObject hider) => !IsOccupied;
 
         public void Enter(GameObject hider)

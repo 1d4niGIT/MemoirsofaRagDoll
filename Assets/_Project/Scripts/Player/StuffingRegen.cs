@@ -27,14 +27,15 @@ namespace RagDoll.Player
             thread = GetComponent<ThreadSupply>();
         }
 
-        private void OnEnable()  => GameEvents.OnPlayerHidden += HandleHidden;
+        private void OnEnable() => GameEvents.OnPlayerHidden += HandleHidden;
         private void OnDisable() => GameEvents.OnPlayerHidden -= HandleHidden;
 
         private void HandleHidden(bool hidden) => isHidden = hidden;
 
         private void Update()
         {
-            float rate = isHidden ? regenHidden : (thread.IsEmpty ? 0f : regenWithThread);
+            // Escondido en una oveja que recarga el hilo: primero el hilo, y el relleno recien despues.
+            float rate = isHidden ? (thread.PriorityRecharge ? 0f : regenHidden) : (thread.IsEmpty ? 0f : regenWithThread);
 
             if (!health.IsAlive || rate <= 0f || health.CurrentHealth >= health.MaxHealth)
             {

@@ -34,6 +34,13 @@ namespace RagDoll.Player
 
         public override void HandleInput(IInputProvider input)
         {
+            // Si el escondite se cierra (ej. oveja sin lana), Mino sale solo.
+            if (IsActive && current != null && !current.IsOpen)
+            {
+                Exit();
+                return;
+            }
+
             if (!input.InteractPressed) return;
 
             if (IsActive) Exit();

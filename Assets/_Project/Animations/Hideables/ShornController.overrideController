@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: ShornController
+  m_Controller: {fileID: 9100000, guid: c82e88532b0421f4baf2c8764eda17f5, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: 7400000, guid: 19cb38e600402974fb026eaea992f64a, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: d05157e2b872f784eb1728a1ee257c24, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: bfcce6df02c93e445bfa49512c214203, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 689e426064f9b09448e5b3d3409e98a0, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 770bcf250df91fa438078b9d56003a23, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 022d41a42ca01344da8169f44bbf5d2c, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 628d8d312a1114e45b7e0cd3158c8628, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 900a88587d4a616499bb0db5021cc2f0, type: 2}
+  - m_OriginalClip: {fileID: 7400000, guid: 6bf8f6a07e7b8004eb79bee6b11c459d, type: 2}
+    m_OverrideClip: {fileID: 7400000, guid: 987bc9886ae2c57448c25b567d038bd4, type: 2}

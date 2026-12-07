@@ -9,7 +9,7 @@ namespace RagDoll.Player
     /// Solo gestiona la cantidad y publica OnThreadChanged: no sabe quien lo gasta
     /// ni quien lo muestra (S de SOLID).
     /// </summary>
-    public class ThreadSupply : MonoBehaviour, IThreadDrainable
+    public class ThreadSupply : MonoBehaviour, IThreadDrainable, IThreadRechargeable
     {
         [SerializeField] private float maxThread = 100f;
         [SerializeField] private float startThread = 100f;
@@ -17,6 +17,9 @@ namespace RagDoll.Player
         public float Current { get; private set; }
         public float Max => maxThread;
         public bool IsEmpty => Current <= 0f;
+
+        /// <summary>Un escondite (la oveja) esta recargando el hilo: el relleno espera hasta que el hilo este lleno.</summary>
+        public bool PriorityRecharge { get; set; }
 
         private void Awake()
         {
