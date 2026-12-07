@@ -236,7 +236,11 @@ namespace RagDoll.Hazards
             if (flipbook == null) return;
             flipbook.FrameChanged -= HandleFrameChanged;
             flipbook.Finished -= HandleFinished;
-            if (grab != null) grab.Touched -= HandleTouched;
+            if (grab != null)
+            {
+                grab.Touched -= HandleTouched;
+                grab.StopSnakeAttackAudio();
+            }
             ReleaseCarried();   // seguridad: nunca dejar a Mino sin fisica
         }
 
@@ -450,6 +454,7 @@ namespace RagDoll.Hazards
             snakeCollider.enabled = false;
             PlaceSnake(spot);
             flipbook.Play(frames, spot.flipX);
+            if (grab != null) grab.StartSnakeAttackAudio();
 
             if (debugLog) Debug.Log(name + ": ataque en " + spot.point.name, this);
         }
@@ -486,6 +491,7 @@ namespace RagDoll.Hazards
             bool mirrored = !currentFlip;
             PlaceAimedBetween(lastEnd, destination, mirrored);
             flipbook.Play(currentFrames, mirrored);
+            if (grab != null) grab.StartSnakeAttackAudio();
 
             if (debugLog) Debug.Log(name + ": regreso a " + (back.returnPoint != null ? back.returnPoint.name : back.point.name), this);
         }
@@ -579,7 +585,9 @@ namespace RagDoll.Hazards
         {
             snakeCollider.enabled = false;
             FinishCarry();
-
+            if (grab != null) grab.StopSnakeAttackAudio();
+            // Termino la ida: espera escondida y luego vuelve a un punto al azar.
+            
             // Termino la ida: espera escondida y luego vuelve a un punto al azar.
             if (!returning && returnTrip && originMarker != null && endMarker != null)
             {
