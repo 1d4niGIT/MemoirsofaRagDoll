@@ -17,9 +17,11 @@ namespace RagDoll.Player
         [SerializeField] private float searchRadius = 1.2f;
         [SerializeField] private LayerMask hideableLayers;               // capa "Hideable"
         [SerializeField, Range(0f, 1f)] private float hiddenAlpha = 0.4f;
+        [SerializeField] private Material hiddenMaterial;  // opcional (ej. GhostOutline): si se asigna, se usa en vez de bajar el alfa
 
         private PlayerController controller;
         private SpriteRenderer[] sprites;
+        private Material[] originalMaterials;
         private AbilityBase[] allAbilities;
         private IHideable current;
         private Transform originalParent;
@@ -29,6 +31,9 @@ namespace RagDoll.Player
             base.Awake();
             controller = GetComponent<PlayerController>();
             sprites = GetComponentsInChildren<SpriteRenderer>();
+            originalMaterials = new Material[sprites.Length];
+            for (int i = 0; i < sprites.Length; i++)
+                originalMaterials[i] = sprites[i].sharedMaterial;
             allAbilities = GetComponents<AbilityBase>();
         }
 
@@ -73,7 +78,7 @@ namespace RagDoll.Player
             Vector3 hidePosition = target.HidePoint.position;
             transform.position = new Vector3(hidePosition.x, hidePosition.y, transform.position.z);
 
-            SetAlpha(hiddenAlpha);
+            ApplyHiddenLook(true);
             GameEvents.RaisePlayerHidden(true);
         }
 
@@ -99,7 +104,7 @@ namespace RagDoll.Player
             current = null;
             IsActive = false;
 
-            SetAlpha(1f);
+            ApplyHiddenLook(false);
             GameEvents.RaisePlayerHidden(false);
         }
 
@@ -130,6 +135,19 @@ namespace RagDoll.Player
             }
 
             return best;
+        }
+
+        /// <summary>Con material asignado (GhostOutline) cambia el material; si no, solo baja el alfa.</summary>
+        private void ApplyHiddenLook(bool hidden)
+        {
+            if (hiddenMaterial == null)
+            {
+                SetAlpha(hidden ? hiddenAlpha : 1f);
+                return;
+            }
+
+            for (int i = 0; i < sprites.Length; i++)
+                sprites[i].sharedMaterial = hidden ? hiddenMaterial : originalMaterials[i];
         }
 
         private void SetAlpha(float alpha)

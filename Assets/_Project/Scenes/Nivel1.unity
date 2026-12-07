@@ -11375,6 +11375,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: Mino
       objectReference: {fileID: 0}
+    - target: {fileID: 2484370411102325731, guid: c0b505d12bb402845a5aa334887fb124, type: 3}
+      propertyPath: hiddenMaterial
+      value: 
+      objectReference: {fileID: 2100000, guid: 21b917fcb8afd2b47a735ea10ec05349, type: 2}
     - target: {fileID: 2751551633769536845, guid: c0b505d12bb402845a5aa334887fb124, type: 3}
       propertyPath: onCaptured.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
