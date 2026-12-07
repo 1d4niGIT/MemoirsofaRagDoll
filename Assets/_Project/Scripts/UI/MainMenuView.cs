@@ -17,6 +17,7 @@ namespace RagDoll.UI
     {
         [Header("Escena")]
         [SerializeField] private string firstLevelScene = "Nivel1";
+        [SerializeField] private string introScene = "Intro";   // vinetas siempre (dejalo vacio para no usarla)
 
         [Header("Paneles")]
         [SerializeField] private GameObject menuPanel;
@@ -62,7 +63,8 @@ namespace RagDoll.UI
         {
             CheckpointState.Clear();
             LevelIntroState.RequestIntro();
-            SceneManager.LoadScene(firstLevelScene);
+
+            SceneManager.LoadScene(string.IsNullOrEmpty(introScene) ? firstLevelScene : introScene);
         }
 
         public void OpenSettings() => ShowOnly(settingsPanel, settingsFirstSelected);
