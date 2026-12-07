@@ -43,6 +43,11 @@ namespace RagDoll.Hideables
         [Header("Lana")]
         [SerializeField] private float regrowSeconds = 20f;       // tiempo en recuperar toda la lana
 
+        [Header("Sonido")]
+        [SerializeField] private AudioClip bleat;                                  // la oveja bala de vez en cuando
+        [SerializeField] private Vector2 bleatInterval = new Vector2(6f, 14f);     // segundos entre un balido y otro
+        [SerializeField, Range(0f, 1f)] private float soundVolume = 1f;
+
         [Header("Visual")]
         [SerializeField] private Animator animator;               // si esta vacio, lo busca en los hijos
         [SerializeField] private SpriteRenderer visual;           // si esta vacio, lo busca en los hijos
@@ -56,6 +61,8 @@ namespace RagDoll.Hideables
 
         private Rigidbody2D body;
         private Collider2D col;
+        private AudioSource audioSource;
+        private float nextBleatTime;
 
         private State state;
         private float stateTimer;
@@ -74,6 +81,8 @@ namespace RagDoll.Hideables
             col = GetComponent<Collider2D>();
             if (animator == null) animator = GetComponentInChildren<Animator>();
             if (visual == null) visual = GetComponentInChildren<SpriteRenderer>();
+            audioSource = WorldSfx.Create(gameObject);
+            nextBleatTime = Time.time + Random.Range(bleatInterval.x, bleatInterval.y);
         }
 
         private void Start()
@@ -91,6 +100,7 @@ namespace RagDoll.Hideables
             UpdateWool();
             UpdateBehavior();
             UpdateVisual();
+            UpdateSound();
         }
 
         private void FixedUpdate()
@@ -121,6 +131,13 @@ namespace RagDoll.Hideables
             RuntimeAnimatorController controller = IsDepleted ? shornController : woolController;
             if (controller != null && animator.runtimeAnimatorController != controller)
                 animator.runtimeAnimatorController = controller;
+        }
+
+        private void UpdateSound()
+        {
+            if (bleat == null || Time.time < nextBleatTime) return;
+            audioSource.PlayOneShot(bleat, soundVolume);
+            nextBleatTime = Time.time + Random.Range(bleatInterval.x, bleatInterval.y);
         }
 
         // ---------------- Comportamiento ----------------

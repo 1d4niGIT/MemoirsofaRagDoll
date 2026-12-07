@@ -99,6 +99,9 @@ MonoBehaviour:
   grazeChance: 0.4
   headUpTime: 0.5
   regrowSeconds: 20
+  bleat: {fileID: 8300000, guid: d8090ede2f96ad340a54dcfa8d43d790, type: 3}
+  bleatInterval: {x: 6, y: 14}
+  soundVolume: 1
   animator: {fileID: 1885138190469935683}
   visual: {fileID: 1998415365713383828}
   woolController: {fileID: 9100000, guid: c82e88532b0421f4baf2c8764eda17f5, type: 2}

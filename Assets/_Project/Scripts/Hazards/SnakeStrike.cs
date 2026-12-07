@@ -132,10 +132,19 @@ namespace RagDoll.Hazards
         [SerializeField] private int dangerFrameStart = 4;
         [SerializeField] private int dangerFrameEnd = 20;
 
+        [Header("Sonido")]
+        [Tooltip("Suena durante el aviso, justo antes de que salga la serpiente.")]
+        [SerializeField] private AudioClip anticipationSound;
+        [Tooltip("Suena mientras la serpiente recorre su arco (ida y regreso). Se corta al terminar cada recorrido.")]
+        [SerializeField] private AudioClip slitherSound;
+        [SerializeField, Range(0f, 1f)] private float soundVolume = 1f;
+
         [Header("Depuracion")]
         [SerializeField] private bool debugLog = false;
 
         private Collider2D zone;
+        private AudioSource slitherSource;
+        private AudioSource anticipationSource;
         private SpriteFlipbook flipbook;
         private Collider2D snakeCollider;
 
@@ -202,6 +211,11 @@ namespace RagDoll.Hazards
 
             snakeCollider.enabled = false;
             grab = snake.GetComponentInChildren<SnakeGrabHazard>();
+
+            // El sonido del recorrido viaja con la serpiente; el del aviso sale del punto donde va a aparecer.
+            slitherSource = WorldSfx.Create(snake.gameObject);
+            anticipationSource = WorldSfx.Create(new GameObject("SnakeAnticipationAudio"));
+            anticipationSource.transform.SetParent(transform, false);
 
             if (spots != null)
                 foreach (StrikeSpot spot in spots)
@@ -331,6 +345,12 @@ namespace RagDoll.Hazards
             pendingStrikeTime = Time.time + warningTime;
             spot.warningImpl.Play(warningTime);
 
+            if (anticipationSound != null)
+            {
+                anticipationSource.transform.position = spot.point.position;
+                anticipationSource.PlayOneShot(anticipationSound, soundVolume);
+            }
+
             if (debugLog) Debug.Log(name + ": aviso en " + spot.point.name, this);
         }
 
@@ -450,6 +470,7 @@ namespace RagDoll.Hazards
             snakeCollider.enabled = false;
             PlaceSnake(spot);
             flipbook.Play(frames, spot.flipX);
+            PlaySlither();
 
             if (debugLog) Debug.Log(name + ": ataque en " + spot.point.name, this);
         }
@@ -486,6 +507,7 @@ namespace RagDoll.Hazards
             bool mirrored = !currentFlip;
             PlaceAimedBetween(lastEnd, destination, mirrored);
             flipbook.Play(currentFrames, mirrored);
+            PlaySlither();
 
             if (debugLog) Debug.Log(name + ": regreso a " + (back.returnPoint != null ? back.returnPoint.name : back.point.name), this);
         }
@@ -575,8 +597,17 @@ namespace RagDoll.Hazards
             snakeCollider.enabled = frame >= dangerFrameStart && frame <= dangerFrameEnd;
         }
 
+        private void PlaySlither()
+        {
+            if (slitherSound == null) return;
+            slitherSource.clip = slitherSound;
+            slitherSource.volume = soundVolume;
+            slitherSource.Play();
+        }
+
         private void HandleFinished()
         {
+            slitherSource.Stop();
             snakeCollider.enabled = false;
             FinishCarry();
 

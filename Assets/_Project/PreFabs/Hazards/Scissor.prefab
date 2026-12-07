@@ -99,13 +99,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 24ef5d7c8d41a1842b63d5c679808323, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RagDoll.Hazards.ScissorsHazard
-  data: {fileID: 11400000, guid: 3d8dfa9790e2459fa28719b38957d40a, type: 2}
   damage: 15
-  hitInterval: 1
-  snagLines: 3
-  knockbackSpeed: 7
-  knockbackDuration: 0.2
-  upwardBias: 0.4
+  data: {fileID: 11400000, guid: 3d8dfa9790e2459fa28719b38957d40a, type: 2}
   holdWhenInside: 0
   insidePenetration: 0.1
   safeTime: 1.5
@@ -113,6 +108,8 @@ MonoBehaviour:
   sprite: {fileID: 2143223940162639126}
   openSprite: {fileID: -3858903412642980619, guid: 6c43f071192c85b40adc8670721e0946, type: 3}
   closedSprite: {fileID: -373658124292702060, guid: f30bbfcd0b2d2ff4bb296ad58294e652, type: 3}
+  closeSound: {fileID: 8300000, guid: 0196557d10bb2e747a971ee79079e60f, type: 3}
+  soundVolume: 1
   tintWhenDangerous: 0
   dangerColor: {r: 1, g: 0, b: 0, a: 1}
 --- !u!114 &8471199735793485854

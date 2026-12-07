@@ -19,6 +19,10 @@ namespace RagDoll.Hazards
         [SerializeField] private Sprite openSprite;     // tijera abierta (fase segura)
         [SerializeField] private Sprite closedSprite;   // tijera cerrada (fase peligrosa)
 
+        [Header("Sonido")]
+        [SerializeField] private AudioClip closeSound;   // suena al cerrarse (fase peligrosa)
+        [SerializeField, Range(0f, 1f)] private float soundVolume = 1f;
+
         [Header("Ayuda visual de prueba (opcional)")]
         [SerializeField] private bool tintWhenDangerous = false;
         [SerializeField] private Color dangerColor = Color.red;
@@ -26,10 +30,12 @@ namespace RagDoll.Hazards
         private bool isDangerous;
         private float nextToggleTime;
         private Color baseColor = Color.white;
+        private AudioSource audioSource;
 
         private void Start()
         {
             if (sprite != null) baseColor = sprite.color;
+            audioSource = WorldSfx.Create(gameObject);
             SetDangerous(false);
         }
 
@@ -43,6 +49,8 @@ namespace RagDoll.Hazards
         {
             isDangerous = value;
             nextToggleTime = Time.time + (value ? dangerTime : safeTime);
+
+            if (value && closeSound != null) audioSource.PlayOneShot(closeSound, soundVolume);
 
             if (sprite == null) return;
 

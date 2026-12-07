@@ -11,6 +11,9 @@ namespace RagDoll.Player
     [RequireComponent(typeof(Rigidbody2D))]
     public class PlayerBounce : MonoBehaviour, IBounceable
     {
+        /// <summary>Se lanza al rebotar (lo usa PlayerAudio para no sonar "salto" ni "caida" en la cama).</summary>
+        public event System.Action Bounced;
+
         private Rigidbody2D body;
 
         private void Awake() => body = GetComponent<Rigidbody2D>();
@@ -20,6 +23,7 @@ namespace RagDoll.Player
             Vector2 velocity = body.linearVelocity;
             velocity.y = upwardSpeed;
             body.linearVelocity = velocity;
+            Bounced?.Invoke();
         }
     }
 }

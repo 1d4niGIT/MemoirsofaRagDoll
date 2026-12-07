@@ -95,6 +95,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RagDoll.Hazards.ProjectileLauncher
   projectilePrefab: {fileID: 6563937052322555405, guid: 49362ccac7e3a3246bf7231949edba70, type: 3}
   muzzle: {fileID: 5815544015891419213}
+  fireSound: {fileID: 8300000, guid: 371abaa9f21dd2841b9fc297284bb732, type: 3}
+  soundVolume: 1
   minInterval: 0.1
   maxInterval: 0.5
   initialDelay: 0

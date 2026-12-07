@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -12,7 +13,7 @@ namespace RagDoll.UI
     /// Dentro de cada vineta se buscan estos objetos POR NOMBRE:
     ///   ArteGroup  (con un CanvasGroup)  y, dentro de el, "Arte": el arte; hace fade y un zoom lento,
     ///   Marco                            el marco negro con el hueco; "respira" y NUNCA se desvanece,
-    ///   Texto      (opcional, con un CanvasGroup)  aparece un poco despues del arte.
+    ///   Texto      (opcional, con un TextMeshPro)  aparece palabra por palabra despues del arte.
     /// Solo la vineta que toca esta encendida: los marcos son opacos y, encendidos a la vez, solo se veria
     /// el hueco que tienen en comun.
     /// Clic / Espacio / Enter / boton del mando: siguiente. Escape (o Start): salta toda la intro.
@@ -30,6 +31,8 @@ namespace RagDoll.UI
             public RectTransform art;
             public RectTransform frame;
             public CanvasGroup text;   // opcional
+            public TMP_Text words;     // el texto TMP de "Texto" (palabra por palabra)
+            public int wordCount;
         }
 
         [Header("Vinetas")]
@@ -46,7 +49,13 @@ namespace RagDoll.UI
         [SerializeField] private float zoomDuration = 8f;       // en cuantos segundos llega a ese zoom
         [SerializeField] private float breathAmount = 0.04f;    // cuanto crece el marco en cada latido (0.04 = 4%)
         [SerializeField] private float breathsPerSecond = 0.4f; // velocidad del latido
-        [SerializeField] private float textDelay = 1.5f;        // el texto aparece despues del arte
+        [SerializeField] private float textDelay = 1.5f;        // el texto empieza despues del arte
+        [SerializeField] private float wordsPerSecond = 3f;     // palabras que aparecen por segundo
+
+        [Header("Narrador")]
+        [SerializeField] private AudioClip[] narraciones;   // una por vineta, en el mismo orden de la jerarquia
+        [SerializeField, Range(0f, 1f)] private float narrationVolume = 1f;
+        [SerializeField] private float narrationDelay = 0.3f; // segundos de espera antes de que empiece a hablar
 
         [Header("Escena")]
         [SerializeField] private string nextScene = "Nivel1";
@@ -55,6 +64,7 @@ namespace RagDoll.UI
         private Vineta current;
         private float elapsed;
         private bool skipRequested;
+        private AudioSource narrator;
 
         private void Start()
         {
@@ -78,8 +88,13 @@ namespace RagDoll.UI
                 v.group.alpha = 0f;
                 v.group.blocksRaycasts = false;
                 if (v.text != null) v.text.alpha = 0f;
+                if (v.words != null) v.words.maxVisibleWords = 0;
                 v.root.SetActive(false);   // todas apagadas; se encienden de a una
             }
+
+            narrator = gameObject.AddComponent<AudioSource>();
+            narrator.playOnAwake = false;
+            narrator.spatialBlend = 0f; // 2D
 
             StartCoroutine(Run());
         }
@@ -100,6 +115,13 @@ namespace RagDoll.UI
                 }
 
                 Transform text = child.Find("Texto");
+                TMP_Text words = text != null ? text.GetComponentInChildren<TMP_Text>(true) : null;
+                CanvasGroup textGroup = null;
+                if (text != null)
+                {
+                    textGroup = text.GetComponent<CanvasGroup>();
+                    if (textGroup == null) textGroup = text.gameObject.AddComponent<CanvasGroup>();
+                }
 
                 panels.Add(new Vineta
                 {
@@ -107,7 +129,11 @@ namespace RagDoll.UI
                     group = group,
                     art = artGroup.Find("Arte") as RectTransform,
                     frame = child.Find("Marco") as RectTransform,
-                    text = text != null ? text.GetComponent<CanvasGroup>() : null
+                    text = textGroup,
+                    words = words,
+                    wordCount = words != null
+                        ? words.text.Split(new[] { ' ', '\n' }, System.StringSplitOptions.RemoveEmptyEntries).Length
+                        : 0
                 });
             }
         }
@@ -118,8 +144,10 @@ namespace RagDoll.UI
 
             Vineta previous = null;
 
+            int index = -1;
             foreach (Vineta v in panels)
             {
+                index++;
                 if (skipRequested) break;
 
                 // La vineta nueva se enciende (con el arte aun invisible) y la anterior se apaga en el mismo
@@ -132,15 +160,36 @@ namespace RagDoll.UI
                 elapsed = 0f;
                 ApplyEffects();
 
+                // Narracion de esta vineta (si hay clip). narratingUntil dice cuando termina de hablar.
+                AudioClip clip = narraciones != null && index < narraciones.Length ? narraciones[index] : null;
+                float narratingUntil = 0f;
+                if (clip != null)
+                {
+                    narrator.clip = clip;
+                    narrator.volume = narrationVolume;
+                    narrator.PlayDelayed(narrationDelay);
+                    narratingUntil = Time.unscaledTime + narrationDelay + clip.length;
+                }
+
                 yield return Fade(v.group, 0f, 1f);
 
+                // holdTime se cuenta desde que el texto termino de aparecer. Un clic mientras escribe lo completa;
+                // el siguiente clic pasa a la otra vineta.
                 float held = 0f;
-                while (!skipRequested && !NextPressed() && !(autoAdvance && held >= holdTime))
+                while (!skipRequested && !(autoAdvance && held >= holdTime))
                 {
-                    held += Time.unscaledDeltaTime;
+                    bool done = v.words == null || v.words.maxVisibleWords >= v.wordCount;   // texto completo
+                    if (NextPressed())
+                    {
+                        if (done) break;
+                        elapsed = textDelay + v.wordCount / wordsPerSecond;
+                    }
+                    // holdTime solo corre cuando el texto termino Y el narrador dejo de hablar.
+                    if (done && Time.unscaledTime >= narratingUntil) held += Time.unscaledDeltaTime;
                     yield return null;
                 }
 
+                narrator.Stop();   // si avanzo con clic, se corta la narracion
                 yield return Fade(v.group, v.group.alpha, 0f);
                 current = null;
             }
@@ -180,9 +229,11 @@ namespace RagDoll.UI
                 current.frame.localScale = new Vector3(beat, beat, 1f);
             }
 
-            // El texto aparece despues del arte y se desvanece junto con el arte.
+            // El texto aparece palabra por palabra despues del arte y se desvanece junto con el arte.
             if (current.text != null)
-                current.text.alpha = Mathf.Clamp01((elapsed - textDelay) / fadeTime) * current.group.alpha;
+                current.text.alpha = current.group.alpha;
+            if (current.words != null)
+                current.words.maxVisibleWords = Mathf.FloorToInt(Mathf.Max(0f, elapsed - textDelay) * wordsPerSecond);
         }
 
         private IEnumerator Fade(CanvasGroup group, float from, float to)

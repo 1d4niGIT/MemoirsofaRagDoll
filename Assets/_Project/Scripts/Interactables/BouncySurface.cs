@@ -22,14 +22,25 @@ namespace RagDoll.Hazards
         [SerializeField] private float minBounceSpeed = 4f;    // por debajo de esta velocidad ya no rebota
         [SerializeField] private float maxBounceSpeed = 14f;   // tope (ej. para la caida en picada)
 
+        [Header("Sonido")]
+        [SerializeField] private AudioClip bounceSound;
+        [SerializeField, Range(0f, 1f)] private float bounceVolume = 1f;
+
         [Header("Deteccion")]
         [SerializeField] private float minInterval = 0.1f;     // evita rebotar dos veces en el mismo choque
         [SerializeField] private float topTolerance = 0.3f;    // margen para decidir que cayo "desde arriba"
 
         private Collider2D surface;
+        private AudioSource audioSource;
         private float nextBounceTime;
 
-        private void Awake() => surface = GetComponent<Collider2D>();
+        private void Awake()
+        {
+            surface = GetComponent<Collider2D>();
+            audioSource = gameObject.AddComponent<AudioSource>();
+            audioSource.playOnAwake = false;
+            audioSource.spatialBlend = 0f; // 2D
+        }
 
         // Solo al CHOCAR: el rebote depende de la velocidad del impacto, no de seguir en contacto.
         private void OnCollisionEnter2D(Collision2D collision) => TryBounce(collision);
@@ -54,6 +65,7 @@ namespace RagDoll.Hazards
 
             nextBounceTime = Time.time + minInterval;
             bounceable.Bounce(outSpeed);
+            if (bounceSound != null) audioSource.PlayOneShot(bounceSound, bounceVolume);
         }
     }
 }

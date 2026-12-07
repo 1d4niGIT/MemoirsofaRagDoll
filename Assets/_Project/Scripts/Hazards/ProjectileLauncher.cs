@@ -22,6 +22,10 @@ namespace RagDoll.Hazards
         [SerializeField] private RainProjectile projectilePrefab;
         [SerializeField] private Transform muzzle;
 
+        [Header("Sonido")]
+        [SerializeField] private AudioClip fireSound;   // suena una vez por cada disparo de agujas
+        [SerializeField, Range(0f, 1f)] private float soundVolume = 1f;
+
         [Header("Cadencia")]
         [SerializeField] private float minInterval = 0.8f;
         [SerializeField] private float maxInterval = 1.5f;
@@ -39,6 +43,7 @@ namespace RagDoll.Hazards
         [SerializeField] private float spreadAngle = 0f;
 
         private Collider2D[] ownColliders;
+        private AudioSource audioSource;
         private float nextFireTime;
 
         private Transform Origin => muzzle != null ? muzzle : transform;
@@ -55,6 +60,7 @@ namespace RagDoll.Hazards
         private void Awake()
         {
             ownColliders = GetComponentsInChildren<Collider2D>();
+            audioSource = RagDoll.Core.WorldSfx.Create(gameObject);
         }
 
         private void Start()
@@ -76,6 +82,7 @@ namespace RagDoll.Hazards
 
             Transform origin = Origin;
             int count = Random.Range(minProjectiles, maxProjectiles + 1);
+            if (count > 0 && fireSound != null) audioSource.PlayOneShot(fireSound, soundVolume);
 
             for (int i = 0; i < count; i++)
             {
