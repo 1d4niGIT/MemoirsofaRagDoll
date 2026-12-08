@@ -26,7 +26,7 @@ Transform:
   m_GameObject: {fileID: 1612627042476317135}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 0.549, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -123,6 +123,8 @@ GameObject:
   - component: {fileID: 8411733429573321742}
   - component: {fileID: 5163775907427091187}
   - component: {fileID: 2751551633769536845}
+  - component: {fileID: 7315642987994094535}
+  - component: {fileID: 5338350710334165379}
   m_Layer: 9
   m_Name: Mino
   m_TagString: Untagged
@@ -213,8 +215,8 @@ CapsuleCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: -0.017389297, y: 0.6630583}
-  m_Size: {x: 0.39008713, y: 1.306551}
+  m_Offset: {x: 0.013242722, y: 0.7686164}
+  m_Size: {x: 0.56778336, y: 1.4950052}
   m_Direction: 0
 --- !u!114 &3388781839179689680
 MonoBehaviour:
@@ -229,7 +231,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RagDoll.Player.GroundSensor
   checkPoint: {fileID: 3360370341335394803}
-  radius: 0.15
+  radius: 0.25
   groundLayers:
     serializedVersion: 2
     m_Bits: 320
@@ -285,6 +287,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RagDoll.Player.PlayerAnimator
   animator: {fileID: 1716649256863307613}
+  glideColliderOffset: {x: 0.01324272, y: 0.7686164}
+  glideColliderSize: {x: 0.5677834, y: 1.495005}
+  swingColliderOffset: {x: 0.04, y: 0.6}
+  swingColliderSize: {x: 0.92, y: 0.8}
+  groundCheck: {fileID: 3360370341335394803}
+  swingGroundCheckPos: {x: -0.37, y: 0.394}
 --- !u!114 &2450069238239282524
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -363,6 +371,7 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 128
   hiddenAlpha: 0.4
+  hiddenMaterial: {fileID: 2100000, guid: 21b917fcb8afd2b47a735ea10ec05349, type: 2}
 --- !u!114 &3910085010492855889
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -378,7 +387,7 @@ MonoBehaviour:
   pinPrefab: {fileID: 3937653227472329826, guid: d2dedd5f9b1b679498942535e2cc4b14, type: 3}
   maxThrowCost: 10
   minThrowCost: 2.5
-  drainPerSecond: 5
+  drainPerSecond: 4
   maxDragDistance: 1.5
   minPowerToThrow: 0.1
   minLaunchSpeed: 5
@@ -386,7 +395,11 @@ MonoBehaviour:
   swingForce: 18
   ropeClimbSpeed: 3
   minRopeLength: 1
+  cutterLayers:
+    serializedVersion: 2
+    m_Bits: 2048
   threadLine: {fileID: 8897731163324985236}
+  threadAnchor: {fileID: 4928200271614119183}
   flyingThreadLine: {fileID: 0}
   aimLine: {fileID: 1652348993257030672}
   rangeIndicator: {fileID: 8271311707788717083}
@@ -573,6 +586,132 @@ MonoBehaviour:
           m_StringArgument: 
           m_BoolArgument: 0
         m_CallState: 2
+--- !u!82 &7315642987994094535
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1965480221305876757}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 0}
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!114 &5338350710334165379
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1965480221305876757}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d046f69d06722e84cbf9b43d99f9a327, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RagDoll.Player.PlayerAudio
+  pasos: {fileID: 8300000, guid: 31c46e96280a7234bae33714e5ee78a1, type: 3}
+  salto: {fileID: 8300000, guid: 23f8dc29d672e7c41979488dbf485917, type: 3}
+  caida: {fileID: 8300000, guid: d28b1553e4826914e8a262255182419f, type: 3}
+  agujaEnganchada: {fileID: 8300000, guid: e369de53cb2a5a842927ee6129b68cb5, type: 3}
+  esconderse: {fileID: 8300000, guid: f60f8c90a29eff74ab00e561d10a3ce1, type: 3}
+  muerte: {fileID: 8300000, guid: 52cdd42c26438e149b202e2506adda55, type: 3}
+  agarrarPickup: {fileID: 8300000, guid: c6fc1fb4cc8c3b2499f8932d7d7a9242, type: 3}
+  pickupEspecial: {fileID: 8300000, guid: 813be4d6812df6542919b7c8654ca85d, type: 3}
+  planeo: {fileID: 8300000, guid: 555d5c4b8c086d145a725c8329bea593, type: 3}
+  balanceo: {fileID: 8300000, guid: e50be44fb9fd48e4599f10092395c5ad, type: 3}
+  volume: 1
+  stepsVolume: 0.379
+  landVolume: 0.379
+  stepInterval: 0.35
+  minStepSpeed: 0.5
+  minLandSpeed: 4
+  pitchVariation: 0.05
 --- !u!1 &2704568901922684581
 GameObject:
   m_ObjectHideFlags: 0
@@ -899,6 +1038,37 @@ MonoBehaviour:
         ObjectPoolSize: 5
         MutualizePools: 0
         PoolParentTransform: {fileID: 0}
+--- !u!1 &4118740723247589660
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4928200271614119183}
+  m_Layer: 9
+  m_Name: ThreadAnchor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4928200271614119183
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4118740723247589660}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0.137, y: 0.457, z: 0}
+  m_LocalScale: {x: 0.7692308, y: 0.7692308, z: 0.7692308}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3645951763337912946}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4198419105606944868
 GameObject:
   m_ObjectHideFlags: 0
@@ -924,7 +1094,7 @@ Transform:
   m_GameObject: {fileID: 4198419105606944868}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -0.015, y: 0.005, z: 0}
+  m_LocalPosition: {x: -0.024, y: 0.032, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -959,9 +1129,10 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1.4999999, y: 1.4999999, z: 1.4999999}
+  m_LocalScale: {x: 1.3, y: 1.3, z: 1.3}
   m_ConstrainProportionsScale: 1
-  m_Children: []
+  m_Children:
+  - {fileID: 4928200271614119183}
   m_Father: {fileID: 9125963158452787188}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &773207772830303350
@@ -1013,12 +1184,12 @@ SpriteRenderer:
   m_SortingLayer: 9
   m_SortingOrder: 0
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -8712755980876220005, guid: ce9067f410652654baf1aba4b524f83c, type: 3}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Sprite: {fileID: -2392434803124906322, guid: ce2547f3e30245042b4f73393421aebf, type: 3}
+  m_Color: {r: 0.8301887, g: 0.8301887, b: 0.8301887, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 0.75875, y: 1.2425}
+  m_Size: {x: 0.74125, y: 1.22}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -1139,7 +1310,7 @@ LineRenderer:
   m_GlobalIlluminationMeshLod: 0
   m_SortingLayerID: -1473748825
   m_SortingLayer: 9
-  m_SortingOrder: 1
+  m_SortingOrder: -1
   m_MaskInteraction: 0
   m_Positions:
   - {x: 0, y: 0, z: 0}
