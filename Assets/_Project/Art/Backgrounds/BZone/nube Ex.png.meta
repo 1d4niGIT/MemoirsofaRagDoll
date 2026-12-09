@@ -1,10 +1,19 @@
 fileFormatVersion: 2
-guid: ef41951b8482e1b478e3355b0ef302f9
+guid: 3891483d055a14b44bf294525d965673
 TextureImporter:
   internalIDToNameTable:
   - first:
-      213: 6034883980591515344
-    second: "Animaci\xF3n 20261122 (3)_0"
+      213: -7241773480482918836
+    second: nube Ex_0
+  - first:
+      213: 8273869901071942907
+    second: nube Ex_1
+  - first:
+      213: 2728687630425348826
+    second: nube Ex_2
+  - first:
+      213: 8155808839903604768
+    second: nube Ex_3
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
@@ -46,12 +55,12 @@ TextureImporter:
   nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 2
+  spriteMode: 1
   spriteExtrude: 1
-  spriteMeshType: 1
+  spriteMeshType: 0
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 800
+  spritePixelsToUnits: 100
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -113,23 +122,89 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: "Animaci\xF3n 20261122 (3)_0"
+      name: nube Ex_0
       rect:
         serializedVersion: 2
-        x: 34
-        y: 22
-        width: 3732
-        height: 2253
-      alignment: 9
-      pivot: {x: 0.17528738, y: 0.15753418}
+        x: 106
+        y: 128
+        width: 2034
+        height: 580
+      alignment: 0
+      pivot: {x: 0, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
-      spriteID: 0d64ad3910730c350800000000000000
-      internalID: 6034883980591515344
+      spriteID: c4ea8f7536d008b90800000000000000
+      internalID: -7241773480482918836
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: nube Ex_1
+      rect:
+        serializedVersion: 2
+        x: 2154
+        y: 373
+        width: 20
+        height: 34
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bf4803396d0b2d270800000000000000
+      internalID: 8273869901071942907
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: nube Ex_2
+      rect:
+        serializedVersion: 2
+        x: 2087
+        y: 305
+        width: 58
+        height: 58
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ada518251fe3ed520800000000000000
+      internalID: 2728687630425348826
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: nube Ex_3
+      rect:
+        serializedVersion: 2
+        x: 56
+        y: 208
+        width: 50
+        height: 49
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 020f176bde04f2170800000000000000
+      internalID: 8155808839903604768
       vertices: []
       indices: 
       edges: []
@@ -138,7 +213,7 @@ TextureImporter:
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 0bc1e04ab95966142aba38c58f2579bd
+    spriteID: 5e97eb03825dee720800000000000000
     internalID: 0
     vertices: []
     indices: 
@@ -148,7 +223,10 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      "Animaci\xF3n 20261122 (3)_0": 6034883980591515344
+      nube Ex_0: -7241773480482918836
+      nube Ex_1: 8273869901071942907
+      nube Ex_2: 2728687630425348826
+      nube Ex_3: 8155808839903604768
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

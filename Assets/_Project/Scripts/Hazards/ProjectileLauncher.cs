@@ -33,6 +33,13 @@ namespace RagDoll.Hazards
         [SerializeField] private int minProjectiles = 1;
         [SerializeField] private int maxProjectiles = 3;
 
+        [Header("Patron (opcional)")]
+        [Tooltip("Si esta activo, ignora la cadencia de arriba: sale una aguja a la vez, de izquierda a derecha por la zona de salida.")]
+        [SerializeField] private bool usePattern = false;
+        [SerializeField] private int patternCount = 6;               // agujas por pasada
+        [SerializeField] private float patternStepDelay = 0.05f;     // espera entre una aguja y la siguiente
+        [SerializeField] private float patternRestartDelay = 0.2f;   // espera despues de la ultima, antes de repetir
+
         [Header("Zona de salida")]
         [SerializeField] private Vector2 spawnSize = new Vector2(2f, 0.5f);
         [SerializeField] private Vector2 spawnOffset = Vector2.zero;
@@ -45,6 +52,7 @@ namespace RagDoll.Hazards
         private Collider2D[] ownColliders;
         private AudioSource audioSource;
         private float nextFireTime;
+        private int patternIndex;
 
         private Transform Origin => muzzle != null ? muzzle : transform;
 
@@ -55,6 +63,9 @@ namespace RagDoll.Hazards
             minProjectiles = Mathf.Max(0, minProjectiles);
             maxProjectiles = Mathf.Max(minProjectiles, maxProjectiles);
             spawnSize = new Vector2(Mathf.Max(0f, spawnSize.x), Mathf.Max(0f, spawnSize.y));
+            patternCount = Mathf.Max(1, patternCount);
+            patternStepDelay = Mathf.Max(0f, patternStepDelay);
+            patternRestartDelay = Mathf.Max(0f, patternRestartDelay);
         }
 
         private void Awake()
@@ -72,15 +83,46 @@ namespace RagDoll.Hazards
         {
             if (Time.time < nextFireTime) return;
 
+            if (usePattern)
+            {
+                FirePatternStep();
+                return;
+            }
+
             Fire();
             nextFireTime = Time.time + Random.Range(minInterval, maxInterval);
+        }
+
+        // Una aguja por paso, en una posicion fija de la zona de salida (1 a la izquierda ... N a la derecha).
+        private void FirePatternStep()
+        {
+            if (projectilePrefab == null) return;
+
+            // El sonido suena una vez por pasada, no por aguja.
+            if (patternIndex == 0 && fireSound != null) audioSource.PlayOneShot(fireSound, soundVolume);
+
+            float t = patternCount > 1 ? patternIndex / (float)(patternCount - 1) : 0.5f;
+            Vector2 local = spawnOffset + new Vector2(
+                Mathf.Lerp(-spawnSize.x * 0.5f, spawnSize.x * 0.5f, t),
+                Random.Range(-spawnSize.y * 0.5f, spawnSize.y * 0.5f));
+            SpawnProjectile(local);
+
+            patternIndex++;
+            if (patternIndex >= patternCount)
+            {
+                patternIndex = 0;
+                nextFireTime = Time.time + patternRestartDelay;
+            }
+            else
+            {
+                nextFireTime = Time.time + patternStepDelay;
+            }
         }
 
         private void Fire()
         {
             if (projectilePrefab == null) return;
 
-            Transform origin = Origin;
             int count = Random.Range(minProjectiles, maxProjectiles + 1);
             if (count > 0 && fireSound != null) audioSource.PlayOneShot(fireSound, soundVolume);
 
@@ -89,16 +131,22 @@ namespace RagDoll.Hazards
                 Vector2 local = spawnOffset + new Vector2(
                     Random.Range(-spawnSize.x * 0.5f, spawnSize.x * 0.5f),
                     Random.Range(-spawnSize.y * 0.5f, spawnSize.y * 0.5f));
-                Vector3 position = origin.position + origin.rotation * (Vector3)local;
-
-                float angle = Random.Range(-spreadAngle, spreadAngle);
-                Vector2 direction = Quaternion.Euler(0f, 0f, angle) * origin.up;
-
-                float speed = launchSpeed + Random.Range(-speedVariance, speedVariance);
-
-                RainProjectile projectile = Instantiate(projectilePrefab, position, Quaternion.identity);
-                projectile.Launch(direction.normalized * speed, ownColliders);
+                SpawnProjectile(local);
             }
+        }
+
+        private void SpawnProjectile(Vector2 local)
+        {
+            Transform origin = Origin;
+            Vector3 position = origin.position + origin.rotation * (Vector3)local;
+
+            float angle = Random.Range(-spreadAngle, spreadAngle);
+            Vector2 direction = Quaternion.Euler(0f, 0f, angle) * origin.up;
+
+            float speed = launchSpeed + Random.Range(-speedVariance, speedVariance);
+
+            RainProjectile projectile = Instantiate(projectilePrefab, position, Quaternion.identity);
+            projectile.Launch(direction.normalized * speed, ownColliders);
         }
 
         private void OnDrawGizmosSelected()
