@@ -52,7 +52,8 @@ namespace RagDoll.Hideables
             // Opaca hasta fadeBelow; de ahi se desvanece hasta minAlpha al llegar a blinkBelow.
             float alpha = Mathf.Lerp(minAlpha, 1f, Mathf.InverseLerp(blinkBelow, fadeBelow, t));
 
-            if (t <= blinkBelow)
+            // Solo parpadea mientras Mino esta dentro: si sale antes de que se acabe, se queda fija (sin parpadear).
+            if (t <= blinkBelow && IsOccupied)
             {
                 bool on = Mathf.Repeat(Time.time * blinkSpeed, 1f) < 0.5f;
                 alpha = on ? minAlpha : blinkLowAlpha;
