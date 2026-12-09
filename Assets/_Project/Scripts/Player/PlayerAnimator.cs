@@ -65,6 +65,8 @@ namespace RagDoll.Player
         private bool isDead;
         private bool wasAiming;
         private int lastColliderMode;
+        private float launchSetTime = -1f;
+        private const float LaunchTriggerLifetime = 0.3f; // si nadie uso el trigger en este tiempo, se descarta
 
         private void Awake()
         {
@@ -109,6 +111,13 @@ namespace RagDoll.Player
         private void Update()
         {
             if (animator == null || isDead) return;
+
+            // Un trigger que nadie consumio se quedaria prendido y dispararia la animacion tarde. Se descarta.
+            if (launchSetTime >= 0f && Time.unscaledTime - launchSetTime > LaunchTriggerLifetime)
+            {
+                ResetTrigger(LaunchHash);
+                launchSetTime = -1f;
+            }
 
             Vector2 velocity = body.linearVelocity;
 
@@ -162,11 +171,16 @@ namespace RagDoll.Player
         private void HandlePlayerDied()
         {
             isDead = true;
+            ResetTrigger(LaunchHash);
             ResetTrigger(HurtHash); // el daño letal publica "daño" y luego "muerte": se queda solo la muerte
             SetTrigger(DiedHash);
         }
 
-        private void HandleLaunched() => SetTrigger(LaunchHash);
+        private void HandleLaunched()
+        {
+            SetTrigger(LaunchHash);
+            launchSetTime = Time.unscaledTime;
+        }
 
         private void HandlePlayerHidden(bool isHidden)
         {
