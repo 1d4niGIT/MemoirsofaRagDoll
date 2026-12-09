@@ -5136,7 +5136,7 @@ SpriteRenderer:
   m_SortingOrder: -99
   m_MaskInteraction: 0
   m_Sprite: {fileID: -7352156541252378176, guid: c6f13c6112431344eb11cefdb141ddc1, type: 3}
-  m_Color: {r: 0.60784316, g: 0.654902, b: 0.78431374, a: 1}
+  m_Color: {r: 0.67724276, g: 0.72054404, b: 0.8396226, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -5563,7 +5563,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 151465221639152314, guid: 791cc35855999c24fb3df3eda0a4fe4f, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 77.82
+      value: 76.91
       objectReference: {fileID: 0}
     - target: {fileID: 151465221639152314, guid: 791cc35855999c24fb3df3eda0a4fe4f, type: 3}
       propertyPath: m_LocalPosition.y
@@ -10961,11 +10961,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6514095865501007530, guid: a54bf89814254a146b301b1700a722b1, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0.10990429
+      value: -3.090067
       objectReference: {fileID: 0}
     - target: {fileID: 6514095865501007530, guid: a54bf89814254a146b301b1700a722b1, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 4.7516246
+      value: 4.756382
       objectReference: {fileID: 0}
     - target: {fileID: 6514095865501007530, guid: a54bf89814254a146b301b1700a722b1, type: 3}
       propertyPath: m_LocalPosition.z
@@ -11005,7 +11005,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8326988578831776509, guid: a54bf89814254a146b301b1700a722b1, type: 3}
       propertyPath: orthographic size
-      value: 10
+      value: 8.2
       objectReference: {fileID: 0}
     - target: {fileID: 8644981126949207113, guid: a54bf89814254a146b301b1700a722b1, type: 3}
       propertyPath: DefaultBlend.Time
@@ -17528,7 +17528,7 @@ MonoBehaviour:
     CustomLookAtTarget: 0
   Lens:
     FieldOfView: 60
-    OrthographicSize: 10
+    OrthographicSize: 8.2
     NearClipPlane: 0.3
     FarClipPlane: 1000
     Dutch: 0
