@@ -4356,11 +4356,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 3566815840944700357, guid: 2ec90c3cee9fcc54d879632ea23cba99, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 10.610001
+      value: 11.5
       objectReference: {fileID: 0}
     - target: {fileID: 3566815840944700357, guid: 2ec90c3cee9fcc54d879632ea23cba99, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.5
+      value: 0.65
       objectReference: {fileID: 0}
     - target: {fileID: 3566815840944700357, guid: 2ec90c3cee9fcc54d879632ea23cba99, type: 3}
       propertyPath: m_LocalPosition.z
@@ -6346,6 +6346,22 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1823406873}
     m_Modifications:
+    - target: {fileID: 1241369743238806280, guid: 7df5c24873abde445822eab5105ae751, type: 3}
+      propertyPath: m_Sprite
+      value: 
+      objectReference: {fileID: -6516623052571741917, guid: 2847c72090b3c7f429c2690951fde5c5, type: 3}
+    - target: {fileID: 1241369743238806280, guid: 7df5c24873abde445822eab5105ae751, type: 3}
+      propertyPath: m_Color.b
+      value: 0.7169812
+      objectReference: {fileID: 0}
+    - target: {fileID: 1241369743238806280, guid: 7df5c24873abde445822eab5105ae751, type: 3}
+      propertyPath: m_Color.g
+      value: 0.6452347
+      objectReference: {fileID: 0}
+    - target: {fileID: 1241369743238806280, guid: 7df5c24873abde445822eab5105ae751, type: 3}
+      propertyPath: m_Color.r
+      value: 0.6256675
+      objectReference: {fileID: 0}
     - target: {fileID: 1738934129370123030, guid: 7df5c24873abde445822eab5105ae751, type: 3}
       propertyPath: m_Name
       value: Canvas
