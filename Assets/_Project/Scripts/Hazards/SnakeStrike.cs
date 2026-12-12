@@ -47,6 +47,10 @@ namespace RagDoll.Hazards
             [Tooltip("Aviso de este punto (hijo con SnakeSpotWarning): las pencas que se mueven justo antes de salir. Vacio = sin aviso.")]
             public GameObject warning;
             [System.NonSerialized] public IStrikeWarning warningImpl;
+
+            [Tooltip("Aviso del REGRESO a este punto (ej. el relleno que cae justo antes de que la serpiente vuelva a salir aqui). Vacio = sin aviso.")]
+            public GameObject returnWarning;
+            [System.NonSerialized] public IStrikeWarning returnWarningImpl;
         }
 
         [Header("Serpiente")]
@@ -161,6 +165,7 @@ namespace RagDoll.Hazards
         private StrikeSpot lastSpot;
         private bool introDone;
         private StrikeSpot pendingSpot;     // punto anunciado, esperando a que termine el aviso
+        private StrikeSpot returnSpot;      // punto de regreso ya elegido (para avisar durante la pausa)
         private float pendingStrikeTime;
         private Vector2 baseVector;   // del origen al final del dibujo, tal como lo dejaste
         private Vector2 endOffset;    // del centro del dibujo a su final, tal como lo dejaste
@@ -219,8 +224,13 @@ namespace RagDoll.Hazards
 
             if (spots != null)
                 foreach (StrikeSpot spot in spots)
-                    if (spot != null && spot.warning != null)
+                {
+                    if (spot == null) continue;
+                    if (spot.warning != null)
                         spot.warningImpl = spot.warning.GetComponentInChildren<IStrikeWarning>();
+                    if (spot.returnWarning != null)
+                        spot.returnWarningImpl = spot.returnWarning.GetComponentInChildren<IStrikeWarning>();
+                }
 
             baseScale = snake.localScale;
 
@@ -483,7 +493,9 @@ namespace RagDoll.Hazards
         {
             returnPending = false;
 
-            StrikeSpot back = spots != null && spots.Length > 0 ? ChooseRandomSpot(true, true) : null;
+            StrikeSpot back = returnSpot != null ? returnSpot
+                : spots != null && spots.Length > 0 ? ChooseRandomSpot(true, true) : null;
+            returnSpot = null;
             if (back == null || currentFrames == null) { FinishRoute(); return; }
 
             returning = true;
@@ -616,6 +628,11 @@ namespace RagDoll.Hazards
             {
                 returnPending = true;
                 returnAt = Time.time + returnPause;
+
+                // Se elige ya el punto de regreso para avisar durante la pausa (ej. relleno que cae ahi).
+                returnSpot = spots != null && spots.Length > 0 ? ChooseRandomSpot(true, true) : null;
+                if (returnSpot != null && returnSpot.returnWarningImpl != null)
+                    returnSpot.returnWarningImpl.Play(returnPause);
                 return;
             }
 
@@ -627,6 +644,7 @@ namespace RagDoll.Hazards
         {
             returning = false;
             returnPending = false;
+            returnSpot = null;
             returnHarmless = false;
             striking = false;
             snakeCollider.enabled = false;

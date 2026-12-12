@@ -1465,6 +1465,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MainMenuView
   firstLevelScene: Nivel1
+  introScene: Intro
   menuPanel: {fileID: 1540210003}
   settingsPanel: {fileID: 1659356559}
   extrasPanel: {fileID: 635470872}
@@ -6349,6 +6350,7 @@ MonoBehaviour:
   - {fileID: 5556429569425233932, guid: 937a3d723f5fb1b41a24a73ba787caaa, type: 3}
   - {fileID: 8513395419001724626, guid: f5702c868e5af5046a8f8d30d4ed6cfd, type: 3}
   - {fileID: -1710568390987182906, guid: 4279d24c5c4ba7d488ad5db9a9e4b9d7, type: 3}
+  - {fileID: -1148919165549079996, guid: 21c3e2787973c48449771d7e9fa2b0e1, type: 3}
   - {fileID: -7526968079383570090, guid: eeb2e7b6c5f930b44b72c8f840e31ab3, type: 3}
   - {fileID: 3719438847084060848, guid: 39bb50144d699864bbe9391ad56d5b3d, type: 3}
   - {fileID: -8734316609198575076, guid: 6875927eb9a3b9b41a098b0f2a0dc831, type: 3}
