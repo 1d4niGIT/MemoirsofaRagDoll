@@ -49,13 +49,13 @@ namespace RagDoll.Hazards
                 return;
             }
 
-            int count = s.GetPhysicsShapeCount();
+            int count = s.GetPhysicsOutlineCount();
             poly.pathCount = count;
 
             for (int i = 0; i < count; i++)
             {
                 points.Clear();
-                s.GetPhysicsShape(i, points);
+                s.GetPhysicsOutline(i, points);
 
                 if (rend.flipX)
                     for (int p = 0; p < points.Count; p++)
