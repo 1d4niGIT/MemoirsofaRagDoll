@@ -52,7 +52,7 @@ namespace RagDoll.GameFlow
         {
             IsDying = false;
 
-            if (brain == null) brain = FindFirstObjectByType<CinemachineBrain>();
+            if (brain == null) brain = FindAnyObjectByType<CinemachineBrain>();
 
             // Si venimos de una muerte, empieza en negro: no se ve ni un frame del nivel.
             fade.alpha = fadeInPending ? 1f : 0f;

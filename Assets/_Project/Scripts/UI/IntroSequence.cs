@@ -70,7 +70,7 @@ namespace RagDoll.UI
         {
             if (vinetasRoot == null)
             {
-                Canvas canvas = FindFirstObjectByType<Canvas>();
+                Canvas canvas = FindAnyObjectByType<Canvas>();
                 if (canvas != null) vinetasRoot = canvas.transform;
             }
 
