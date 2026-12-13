@@ -20,6 +20,8 @@ namespace RagDoll.UI
         [SerializeField] private GameObject pausePanel;     // fondo + botones + ajustes
         [SerializeField] private GameObject pauseButtons;   // titulo y los 4 botones
         [SerializeField] private GameObject settingsPanel;  // copia del panel Settings del menu
+        [Tooltip("Paneles que se abren desde Settings (Controls, Iluminacion). Escape los cierra y vuelve a Settings.")]
+        [SerializeField] private GameObject[] subPanels;
 
         [Header("Primer boton seleccionado (teclado / mando)")]
         [SerializeField] private Selectable firstSelected;          // Resume
@@ -49,7 +51,16 @@ namespace RagDoll.UI
                        || (pad != null && pad.startButton.wasPressedThisFrame);
             bool back = pad != null && pad.buttonEast.wasPressedThisFrame;
 
-            if (SettingsOpen)
+            GameObject openSub = OpenSubPanel();
+            if (openSub != null)
+            {
+                if (toggle || back)
+                {
+                    openSub.SetActive(false);
+                    OpenSettings();
+                }
+            }
+            else if (SettingsOpen)
             {
                 if (toggle || back) CloseSettings();
             }
@@ -102,6 +113,7 @@ namespace RagDoll.UI
                 pauseButtons.SetActive(true);
                 if (settingsPanel != null) settingsPanel.SetActive(false);
             }
+            CloseSubPanels();
 
             Time.timeScale = paused ? 0f : 1f;
 
@@ -110,6 +122,21 @@ namespace RagDoll.UI
             GameEvents.RaiseGamePaused(paused);
 
             if (paused) Select(firstSelected);
+        }
+
+        private GameObject OpenSubPanel()
+        {
+            if (subPanels == null) return null;
+            foreach (GameObject p in subPanels)
+                if (p != null && p.activeSelf) return p;
+            return null;
+        }
+
+        private void CloseSubPanels()
+        {
+            if (subPanels == null) return;
+            foreach (GameObject p in subPanels)
+                if (p != null) p.SetActive(false);
         }
 
         private static void Select(Selectable selectable)
