@@ -14358,7 +14358,7 @@ MonoBehaviour:
   - {fileID: 1246103975768537280, guid: 1773ba348f277fa47b80e7b4d36ab876, type: 3}
   - {fileID: -2239920682249504037, guid: 1c5ca4d258332f14f839ace131f85588, type: 3}
   - {fileID: 21300000, guid: fc62d0f55129fa142b25b510e9f9faf2, type: 3}
-  sortingLayerName: CactusPad
+  sortingLayerName: HazardsFront
   depthLayers:
   - sortingOrder: 10
     damages: 1

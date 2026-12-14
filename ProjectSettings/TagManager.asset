@@ -69,16 +69,16 @@ TagManager:
   - name: Player
     uniqueID: 2821218471
     locked: 0
-  - name: Snake
+  - name: EnemiesFront
     uniqueID: 3174033431
     locked: 0
-  - name: CactusPad
+  - name: HazardsFront
     uniqueID: 2719271321
     locked: 0
   - name: VFX
     uniqueID: 3898826865
     locked: 0
-  - name: BackgroundNear
+  - name: ForegroundNear
     uniqueID: 4229093681
     locked: 0
   - name: PlatformsFront
@@ -89,3 +89,4 @@ TagManager:
     locked: 0
   m_RenderingLayers:
   - Default
+  m_MigratedRenderPipelines: []
