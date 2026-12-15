@@ -13293,18 +13293,6 @@ PrefabInstance:
       value: LevelIntro
       objectReference: {fileID: 0}
     - target: {fileID: 8531624151339654461, guid: 811194eae8041804c94393850b44c0f5, type: 3}
-      propertyPath: blackHold
-      value: 0.3
-      objectReference: {fileID: 0}
-    - target: {fileID: 8531624151339654461, guid: 811194eae8041804c94393850b44c0f5, type: 3}
-      propertyPath: fadeDelay
-      value: 1.5
-      objectReference: {fileID: 0}
-    - target: {fileID: 8531624151339654461, guid: 811194eae8041804c94393850b44c0f5, type: 3}
-      propertyPath: alwaysPlay
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 8531624151339654461, guid: 811194eae8041804c94393850b44c0f5, type: 3}
       propertyPath: blurVolume
       value: 
       objectReference: {fileID: 989455188}
@@ -13313,25 +13301,9 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 728802763}
     - target: {fileID: 8531624151339654461, guid: 811194eae8041804c94393850b44c0f5, type: 3}
-      propertyPath: blurDuration
-      value: 1.3
-      objectReference: {fileID: 0}
-    - target: {fileID: 8531624151339654461, guid: 811194eae8041804c94393850b44c0f5, type: 3}
-      propertyPath: fadeDuration
-      value: 0.4
-      objectReference: {fileID: 0}
-    - target: {fileID: 8531624151339654461, guid: 811194eae8041804c94393850b44c0f5, type: 3}
       propertyPath: overlayImage
       value: 
       objectReference: {fileID: 728802766}
-    - target: {fileID: 8531624151339654461, guid: 811194eae8041804c94393850b44c0f5, type: 3}
-      propertyPath: waveDuration
-      value: 1.8
-      objectReference: {fileID: 0}
-    - target: {fileID: 8531624151339654461, guid: 811194eae8041804c94393850b44c0f5, type: 3}
-      propertyPath: maxBlurRadius
-      value: 4
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -19024,14 +18996,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1437181581}
     m_Modifications:
-    - target: {fileID: 1180358034410801458, guid: ca29cfd3f0fbb5d438c927488d45acb1, type: 3}
-      propertyPath: bounceSound
-      value: 
-      objectReference: {fileID: 8300000, guid: c207f20f2faf72748931289770ff609a, type: 3}
-    - target: {fileID: 1180358034410801458, guid: ca29cfd3f0fbb5d438c927488d45acb1, type: 3}
-      propertyPath: bounceVolume
-      value: 0.114
-      objectReference: {fileID: 0}
     - target: {fileID: 1262169263442048644, guid: ca29cfd3f0fbb5d438c927488d45acb1, type: 3}
       propertyPath: m_LocalPosition.x
       value: -3.945

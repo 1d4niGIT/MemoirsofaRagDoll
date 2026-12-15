@@ -95,6 +95,8 @@ MonoBehaviour:
   restitution: 0.85
   minBounceSpeed: 4
   maxBounceSpeed: 14
+  bounceSound: {fileID: 8300000, guid: c207f20f2faf72748931289770ff609a, type: 3}
+  bounceVolume: 0.114
   minInterval: 0.1
   topTolerance: 0.15
 --- !u!1 &8743992826683308956
@@ -131,7 +133,7 @@ Transform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &1106313972608399774
 SpriteRenderer:
-  serializedVersion: 2
+  serializedVersion: 3
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -188,3 +190,4 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
